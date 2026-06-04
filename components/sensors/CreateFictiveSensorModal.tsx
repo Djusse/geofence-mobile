@@ -1,0 +1,283 @@
+import { useMemo, useState } from 'react';
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { CUSTOM_SENSOR_FREQUENCY_OPTIONS, SENSOR_TYPE_LABELS } from '@/constants/sensors';
+import { borderRadius, colors, spacing, typography } from '@/constants/theme';
+import type { CreateCustomSensorInput, SensorType } from '@/types/sensor.types';
+import { DEFAULT_GEOSPATIAL_BOUNDS, getDefaultSimulationConfigForType } from '@/utils/customSensors';
+import { validateParameterId } from '@/utils/validators';
+
+interface CreateFictiveSensorModalProps {
+  visible: boolean;
+  onClose: () => void;
+  onCreate: (input: CreateCustomSensorInput) => void;
+}
+
+const SENSOR_TYPES: SensorType[] = ['NUMERIQUE', 'GEOSPATIAL', 'CHAINE'];
+
+export function CreateFictiveSensorModal({
+  visible,
+  onClose,
+  onCreate,
+}: CreateFictiveSensorModalProps) {
+  const [name, setName] = useState('');
+  const [type, setType] = useState<SensorType>('NUMERIQUE');
+  const [parametreId, setParametreId] = useState('');
+  const [unit, setUnit] = useState('');
+  const [min, setMin] = useState('0');
+  const [max, setMax] = useState('100');
+  const [possibleValues, setPossibleValues] = useState('valeur_a, valeur_b');
+  const [latMin, setLatMin] = useState(String(DEFAULT_GEOSPATIAL_BOUNDS.latMin));
+  const [latMax, setLatMax] = useState(String(DEFAULT_GEOSPATIAL_BOUNDS.latMax));
+  const [lngMin, setLngMin] = useState(String(DEFAULT_GEOSPATIAL_BOUNDS.lngMin));
+  const [lngMax, setLngMax] = useState(String(DEFAULT_GEOSPATIAL_BOUNDS.lngMax));
+  const [error, setError] = useState<string | null>(null);
+
+  const defaults = useMemo(() => getDefaultSimulationConfigForType(type), [type]);
+
+  const resetForm = () => {
+    setName('');
+    setType('NUMERIQUE');
+    setParametreId('');
+    setUnit('');
+    setMin('0');
+    setMax('100');
+    setPossibleValues('valeur_a, valeur_b');
+    setLatMin(String(DEFAULT_GEOSPATIAL_BOUNDS.latMin));
+    setLatMax(String(DEFAULT_GEOSPATIAL_BOUNDS.latMax));
+    setLngMin(String(DEFAULT_GEOSPATIAL_BOUNDS.lngMin));
+    setLngMax(String(DEFAULT_GEOSPATIAL_BOUNDS.lngMax));
+    setError(null);
+  };
+
+  const handleClose = () => {
+    resetForm();
+    onClose();
+  };
+
+  const handleCreate = () => {
+    const trimmedName = name.trim();
+    const trimmedParamId = parametreId.trim();
+
+    if (!trimmedName) {
+      setError('Le nom du capteur est requis.');
+      return;
+    }
+    if (!validateParameterId(trimmedParamId)) {
+      setError('L\'ID paramètre est requis (sans espaces).');
+      return;
+    }
+
+    const simulationConfig = { ...defaults, enabled: true as const };
+
+    if (type === 'NUMERIQUE') {
+      simulationConfig.min = Number(min);
+      simulationConfig.max = Number(max);
+    } else if (type === 'CHAINE') {
+      simulationConfig.possibleValues = possibleValues
+        .split(',')
+        .map((value) => value.trim())
+        .filter(Boolean);
+    } else if (type === 'GEOSPATIAL') {
+      simulationConfig.latMin = Number(latMin);
+      simulationConfig.latMax = Number(latMax);
+      simulationConfig.lngMin = Number(lngMin);
+      simulationConfig.lngMax = Number(lngMax);
+    }
+
+    onCreate({
+      name: trimmedName,
+      type,
+      parametreId: trimmedParamId,
+      unit: unit.trim() || undefined,
+      frequencySeconds: CUSTOM_SENSOR_FREQUENCY_OPTIONS[2],
+      simulationConfig,
+    });
+    resetForm();
+    onClose();
+  };
+
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={handleClose}>
+      <View style={styles.overlay}>
+        <View style={styles.dialog}>
+          <ScrollView contentContainerStyle={styles.content}>
+            <Text style={styles.title}>Nouveau capteur fictif</Text>
+            <Text style={styles.subtitle}>
+              Génère des données simulées et les envoie à Geofence via l'ID paramètre.
+            </Text>
+
+            <Input label="Nom du capteur" value={name} onChangeText={setName} placeholder="ex. Température simulée" />
+            <Input
+              label="ID paramètre Geofence"
+              value={parametreId}
+              onChangeText={setParametreId}
+              placeholder="ex. param_temp_sim"
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+
+            <Text style={styles.sectionLabel}>Type de donnée</Text>
+            <View style={styles.typeRow}>
+              {SENSOR_TYPES.map((sensorType) => (
+                <Pressable
+                  key={sensorType}
+                  onPress={() => setType(sensorType)}
+                  style={[styles.typeChip, type === sensorType && styles.typeChipActive]}
+                >
+                  <Text style={[styles.typeChipText, type === sensorType && styles.typeChipTextActive]}>
+                    {SENSOR_TYPE_LABELS[sensorType]}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+
+            {type === 'NUMERIQUE' ? (
+              <>
+                <Input label="Unité (optionnel)" value={unit} onChangeText={setUnit} placeholder="ex. °C" />
+                <View style={styles.row}>
+                  <View style={styles.half}>
+                    <Input label="Min" value={min} onChangeText={setMin} keyboardType="numeric" />
+                  </View>
+                  <View style={styles.half}>
+                    <Input label="Max" value={max} onChangeText={setMax} keyboardType="numeric" />
+                  </View>
+                </View>
+              </>
+            ) : null}
+
+            {type === 'CHAINE' ? (
+              <Input
+                label="Valeurs possibles (virgules)"
+                value={possibleValues}
+                onChangeText={setPossibleValues}
+                placeholder="actif, inactif, maintenance"
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+            ) : null}
+
+            {type === 'GEOSPATIAL' ? (
+              <>
+                <View style={styles.row}>
+                  <View style={styles.half}>
+                    <Input label="Lat min" value={latMin} onChangeText={setLatMin} keyboardType="decimal-pad" />
+                  </View>
+                  <View style={styles.half}>
+                    <Input label="Lat max" value={latMax} onChangeText={setLatMax} keyboardType="decimal-pad" />
+                  </View>
+                </View>
+                <View style={styles.row}>
+                  <View style={styles.half}>
+                    <Input label="Lng min" value={lngMin} onChangeText={setLngMin} keyboardType="decimal-pad" />
+                  </View>
+                  <View style={styles.half}>
+                    <Input label="Lng max" value={lngMax} onChangeText={setLngMax} keyboardType="decimal-pad" />
+                  </View>
+                </View>
+              </>
+            ) : null}
+
+            {error ? <Text style={styles.error}>{error}</Text> : null}
+
+            <View style={styles.actions}>
+              <Button title="Annuler" variant="secondary" onPress={handleClose} style={styles.actionButton} />
+              <Button title="Créer" onPress={handleCreate} style={styles.actionButton} />
+            </View>
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: colors.overlay,
+    justifyContent: 'flex-end',
+  },
+  dialog: {
+    backgroundColor: colors.white,
+    borderTopLeftRadius: borderRadius.xl,
+    borderTopRightRadius: borderRadius.xl,
+    maxHeight: '92%',
+  },
+  content: {
+    padding: spacing.lg,
+    paddingBottom: spacing['2xl'],
+    gap: spacing.sm,
+  },
+  title: {
+    fontSize: typography.fontSize.xl,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.ink,
+  },
+  subtitle: {
+    fontSize: typography.fontSize.sm,
+    color: colors.inkMuted,
+    marginBottom: spacing.sm,
+  },
+  sectionLabel: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.medium,
+    color: colors.inkSecondary,
+    marginTop: spacing.xs,
+  },
+  typeRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  typeChip: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: borderRadius.full,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    backgroundColor: colors.surface,
+  },
+  typeChipActive: {
+    borderColor: colors.primary,
+    backgroundColor: colors.primaryUltraLight,
+  },
+  typeChipText: {
+    fontSize: typography.fontSize.sm,
+    color: colors.inkMuted,
+    fontWeight: typography.fontWeight.medium,
+  },
+  typeChipTextActive: {
+    color: colors.primary,
+    fontWeight: typography.fontWeight.semibold,
+  },
+  row: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  half: {
+    flex: 1,
+  },
+  error: {
+    color: colors.error,
+    fontSize: typography.fontSize.sm,
+  },
+  actions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginTop: spacing.md,
+  },
+  actionButton: {
+    flex: 1,
+  },
+});
+
+export default CreateFictiveSensorModal;

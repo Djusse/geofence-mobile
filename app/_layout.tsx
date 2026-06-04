@@ -1,22 +1,35 @@
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider, router, type Href } from 'expo-router';
+import * as ScreenOrientation from 'expo-screen-orientation';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import 'react-native-reanimated';
 
-import { useColorScheme } from '@/components/useColorScheme';
+import '@/services/background/backgroundService';
 
-export {
-  // Catch any errors thrown by the Layout component.
-  ErrorBoundary,
-} from 'expo-router';
+import { colors } from '@/constants/theme';
+import { ToastHost } from '@/components/common/ToastHost';
+import {
+  configureNotifications,
+  setupNotificationNavigation,
+} from '@/services/notifications/notificationService';
 
-export const unstable_settings = {
-  // Ensure that reloading on `/modal` keeps a back button present.
-  initialRouteName: '(tabs)',
+export { ErrorBoundary } from 'expo-router';
+
+const LightTheme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    primary: colors.primary,
+    background: colors.surface,
+    card: colors.white,
+    text: colors.ink,
+    border: colors.border,
+  },
 };
 
-// Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
@@ -24,10 +37,34 @@ export default function RootLayout() {
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
   });
 
-  // Expo Router uses Error Boundaries to catch errors in the navigation tree.
   useEffect(() => {
     if (error) throw error;
   }, [error]);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web') {
+      void ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
+      void configureNotifications();
+    }
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS === 'web') {
+      return;
+    }
+
+    let removeListener: (() => void) | undefined;
+
+    void setupNotificationNavigation(() => {
+      router.push('/(tabs)/logs' as Href);
+    }).then((cleanup) => {
+      removeListener = cleanup;
+    });
+
+    return () => {
+      removeListener?.();
+    };
+  }, []);
 
   useEffect(() => {
     if (loaded) {
@@ -39,18 +76,23 @@ export default function RootLayout() {
     return null;
   }
 
-  return <RootLayoutNav />;
-}
-
-function RootLayoutNav() {
-  const colorScheme = useColorScheme();
-
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+    <ThemeProvider value={LightTheme}>
+      <StatusBar style="dark" />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="onboarding" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen
+          name="settings"
+          options={{ presentation: 'modal', headerShown: true, title: 'Paramètres' }}
+        />
+        <Stack.Screen
+          name="sensor/[id]"
+          options={{ presentation: 'modal', headerShown: true, title: 'Détail capteur' }}
+        />
       </Stack>
+      <ToastHost />
     </ThemeProvider>
   );
 }

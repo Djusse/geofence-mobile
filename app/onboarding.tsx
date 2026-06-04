@@ -1,0 +1,392 @@
+import * as Clipboard from 'expo-clipboard';
+import { router, type Href } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import Animated, { FadeInDown, SlideInRight, ZoomIn } from 'react-native-reanimated';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { MockModeBanner } from '@/components/common/MockModeBanner';
+import { StepIndicator } from '@/components/common/StepIndicator';
+import { OnboardingIntro } from '@/components/onboarding/OnboardingIntro';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { MOCK_CONNECTIVITY_TEST, SIMULATED_PARAMETER_ID_PREFIX } from '@/constants/config';
+import { createDefaultSensors } from '@/constants/sensors';
+import { borderRadius, colors, spacing, typography } from '@/constants/theme';
+import { usePermissions } from '@/hooks/usePermissions';
+import { geofenceApi } from '@/services/api/geofence';
+import { useAppStore } from '@/store/appStore';
+import { useSensorStore } from '@/store/sensorStore';
+import { showToast } from '@/store/toastStore';
+import { haptics } from '@/utils/haptics';
+import { validateSendingLink } from '@/utils/validators';
+
+type OnboardingStep = 'intro' | 'link' | 'parameters';
+
+const ONBOARDING_STEPS = ['Introduction', 'Lien d\'envoi', 'Paramètres'];
+
+const GUIDE_ITEMS = [
+  'Créez un objet dans la plateforme Geofence',
+  'Copiez le lien d\'envoi HTTPS fourni',
+  'Testez la connexion puis activez vos capteurs',
+];
+
+export default function OnboardingScreen() {
+  const [step, setStep] = useState<OnboardingStep>('intro');
+  const [link, setLink] = useState('');
+  const [linkError, setLinkError] = useState<string | undefined>();
+  const [isTesting, setIsTesting] = useState(false);
+  const [testSuccess, setTestSuccess] = useState<boolean | null>(null);
+  const [testMessage, setTestMessage] = useState('');
+  const [parameterIds, setParameterIds] = useState<Record<string, string>>({});
+  const [isFinishing, setIsFinishing] = useState(false);
+
+  const setSendingLink = useAppStore((state) => state.setSendingLink);
+  const setConfigured = useAppStore((state) => state.setConfigured);
+  const setParameterId = useSensorStore((state) => state.setParameterId);
+  const { requestNotificationPermission } = usePermissions();
+
+  const sensors = useMemo(() => createDefaultSensors(), []);
+  const isLinkValid = validateSendingLink(link);
+  const canStart = isLinkValid && testSuccess === true;
+
+  const validateLink = useCallback((value: string) => {
+    if (!value.trim()) {
+      setLinkError(undefined);
+      return;
+    }
+    setLinkError(validateSendingLink(value) ? undefined : 'URL HTTPS invalide');
+  }, []);
+
+  const handleLinkChange = (value: string) => {
+    setLink(value);
+    setTestSuccess(null);
+    setTestMessage('');
+    validateLink(value);
+  };
+
+  const handlePaste = async () => {
+    const text = await Clipboard.getStringAsync();
+    if (text) {
+      handleLinkChange(text.trim());
+      showToast('Lien collé depuis le presse-papiers', 'info');
+    }
+  };
+
+  const handleTestConnection = async () => {
+    if (!isLinkValid) {
+      return;
+    }
+
+    setIsTesting(true);
+    setTestSuccess(null);
+    setTestMessage('');
+
+    const result = await geofenceApi.testConnectivity(link.trim());
+
+    setIsTesting(false);
+    setTestSuccess(result.success);
+    const message = result.success
+      ? MOCK_CONNECTIVITY_TEST
+        ? 'Connexion simulée (backend non connecté)'
+        : 'Connexion réussie'
+      : result.error ?? `Erreur HTTP ${result.httpCode}`;
+    setTestMessage(message);
+
+    if (result.success) {
+      haptics.success();
+      showToast(message, 'success');
+    } else {
+      haptics.error();
+      showToast(message, 'error');
+    }
+  };
+
+  const handleContinueToParameters = async () => {
+    if (!canStart) {
+      return;
+    }
+    await setSendingLink(link.trim());
+    setStep('parameters');
+  };
+
+  const finishOnboarding = async (skipParameterMapping = false) => {
+    if (isFinishing) {
+      return;
+    }
+
+    setIsFinishing(true);
+    try {
+      for (const sensor of sensors) {
+        const customId = parameterIds[sensor.id]?.trim();
+
+        if (!skipParameterMapping && customId) {
+          setParameterId(sensor.id, customId);
+        } else if (MOCK_CONNECTIVITY_TEST) {
+          setParameterId(
+            sensor.id,
+            customId && !skipParameterMapping
+              ? customId
+              : `${SIMULATED_PARAMETER_ID_PREFIX}${sensor.id}`,
+          );
+        }
+      }
+
+      if (!MOCK_CONNECTIVITY_TEST && Platform.OS !== 'web') {
+        await requestNotificationPermission();
+      }
+
+      await setConfigured(true);
+      haptics.success();
+      showToast('Configuration terminée', 'success');
+      router.replace('/(tabs)/dashboard' as Href);
+    } catch (error) {
+      console.error('finishOnboarding failed:', error);
+      if (MOCK_CONNECTIVITY_TEST) {
+        await setConfigured(true);
+        router.replace('/(tabs)/dashboard' as Href);
+      }
+    } finally {
+      setIsFinishing(false);
+    }
+  };
+
+  if (step === 'intro') {
+    return <OnboardingIntro onContinue={() => setStep('link')} />;
+  }
+
+  if (step === 'parameters') {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <KeyboardAvoidingView
+          style={styles.flex}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <ScrollView contentContainerStyle={styles.scrollContent}>
+            <StepIndicator steps={ONBOARDING_STEPS} currentStep={2} />
+
+            <Animated.View entering={SlideInRight.duration(350)}>
+              <Text style={styles.title}>Mapping des paramètres</Text>
+              <Text style={styles.subtitle}>
+                Associez un ID paramètre Geofence à chaque capteur (optionnel).
+                {MOCK_CONNECTIVITY_TEST
+                  ? ' En mode simulation, des IDs par défaut seront générés automatiquement.'
+                  : ''}
+              </Text>
+            </Animated.View>
+
+            {sensors.map((sensor) => (
+              <View key={sensor.id} style={styles.parameterRow}>
+                <Input
+                  label={sensor.name}
+                  value={parameterIds[sensor.id] ?? ''}
+                  onChangeText={(text) =>
+                    setParameterIds((current) => ({ ...current, [sensor.id]: text }))
+                  }
+                  placeholder={`ID pour ${sensor.id}`}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+              </View>
+            ))}
+
+            <View style={styles.actions}>
+              <Button
+                title="Ignorer"
+                variant="secondary"
+                loading={isFinishing}
+                disabled={isFinishing}
+                onPress={() => void finishOnboarding(true)}
+              />
+              <Button
+                title="Terminer"
+                loading={isFinishing}
+                disabled={isFinishing}
+                onPress={() => void finishOnboarding(false)}
+              />
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView contentContainerStyle={styles.scrollContent}>
+          <StepIndicator steps={ONBOARDING_STEPS} currentStep={1} />
+
+          <Animated.View entering={FadeInDown.duration(500)}>
+            <Text style={styles.title}>Lien d&apos;envoi</Text>
+            <Text style={styles.subtitle}>
+              Collez le lien HTTPS fourni par la plateforme Geofence pour connecter ce dispositif.
+            </Text>
+          </Animated.View>
+
+          <View style={styles.guide}>
+            {GUIDE_ITEMS.map((item, index) => (
+              <View key={item} style={styles.guideRow}>
+                <View style={styles.guideBullet}>
+                  <Text style={styles.guideBulletText}>{index + 1}</Text>
+                </View>
+                <Text style={styles.guideText}>{item}</Text>
+              </View>
+            ))}
+          </View>
+
+          <MockModeBanner />
+
+          <View style={styles.linkRow}>
+            <View style={styles.linkInput}>
+              <Input
+                label="Lien d'envoi Geofence"
+                value={link}
+                onChangeText={handleLinkChange}
+                onBlurValidate={validateLink}
+                error={linkError}
+                placeholder="https://api.geofence.example/..."
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="url"
+              />
+            </View>
+            <Button title="Coller" variant="secondary" onPress={() => void handlePaste()} style={styles.pasteButton} />
+          </View>
+
+          {isLinkValid ? (
+            <Badge label="Format URL valide" variant="success" style={styles.validationBadge} />
+          ) : null}
+
+          <Button
+            title="Tester la connexion"
+            variant="secondary"
+            loading={isTesting}
+            disabled={!isLinkValid}
+            onPress={() => void handleTestConnection()}
+            style={styles.testButton}
+          />
+
+          {testSuccess !== null ? (
+            <Animated.View entering={ZoomIn.springify().damping(14)}>
+              <Badge
+                label={testMessage}
+                variant={testSuccess ? 'success' : 'error'}
+                style={styles.testBadge}
+              />
+            </Animated.View>
+          ) : null}
+
+          <Button
+            title="Commencer →"
+            disabled={!canStart}
+            onPress={() => void handleContinueToParameters()}
+            style={styles.startButton}
+          />
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.surface,
+  },
+  flex: {
+    flex: 1,
+  },
+  scrollContent: {
+    padding: spacing.lg,
+    paddingBottom: spacing['2xl'],
+  },
+  title: {
+    fontSize: typography.fontSize['2xl'],
+    fontWeight: typography.fontWeight.bold,
+    color: colors.ink,
+    textAlign: 'center',
+    marginBottom: spacing.sm,
+  },
+  subtitle: {
+    fontSize: typography.fontSize.base,
+    color: colors.inkMuted,
+    textAlign: 'center',
+    lineHeight: typography.fontSize.base * typography.lineHeight.normal,
+    marginBottom: spacing.md,
+  },
+  guide: {
+    backgroundColor: colors.white,
+    borderRadius: borderRadius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+    marginBottom: spacing.lg,
+    gap: spacing.sm,
+  },
+  guideRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  guideBullet: {
+    width: 24,
+    height: 24,
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.primaryPale,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  guideBulletText: {
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.primary,
+  },
+  guideText: {
+    flex: 1,
+    fontSize: typography.fontSize.sm,
+    color: colors.inkSecondary,
+    lineHeight: typography.fontSize.sm * typography.lineHeight.normal,
+  },
+  linkRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: spacing.sm,
+  },
+  linkInput: {
+    flex: 1,
+  },
+  pasteButton: {
+    marginBottom: spacing.xs,
+  },
+  validationBadge: {
+    marginTop: spacing.sm,
+  },
+  testButton: {
+    marginTop: spacing.md,
+  },
+  testBadge: {
+    marginTop: spacing.sm,
+  },
+  startButton: {
+    marginTop: spacing.lg,
+  },
+  parameterRow: {
+    marginBottom: spacing.sm,
+  },
+  actions: {
+    marginTop: spacing.lg,
+    gap: spacing.sm,
+  },
+});

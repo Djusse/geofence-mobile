@@ -1,0 +1,88 @@
+import { ExpoConfig, ConfigContext } from 'expo/config';
+
+export default ({ config }: ConfigContext): ExpoConfig => ({
+  ...config,
+  name: 'Geofence Mobile',
+  slug: 'geofence-mobile',
+  version: '1.0.0',
+  orientation: 'portrait',
+  icon: './assets/images/icon.png',
+  scheme: 'geofencemobile',
+  userInterfaceStyle: 'light',
+  ios: {
+    supportsTablet: false,
+    bundleIdentifier: 'com.geofence.mobile',
+    infoPlist: {
+      NSLocationWhenInUseUsageDescription:
+        'Geofence Mobile utilise votre position pour l\'envoyer à l\'API Geofence.',
+      NSLocationAlwaysAndWhenInUseUsageDescription:
+        'Geofence Mobile doit accéder à votre position en arrière-plan pour continuer la transmission.',
+      NSMotionUsageDescription:
+        'Geofence Mobile utilise l\'accéléromètre pour mesurer l\'accélération du téléphone.',
+      UIBackgroundModes: ['location', 'fetch', 'processing'],
+    },
+  },
+  android: {
+    package: 'com.geofence.mobile',
+    adaptiveIcon: {
+      backgroundColor: '#DBEAFE',
+      foregroundImage: './assets/images/android-icon-foreground.png',
+      backgroundImage: './assets/images/android-icon-background.png',
+      monochromeImage: './assets/images/android-icon-monochrome.png',
+    },
+    permissions: [
+      'ACCESS_FINE_LOCATION',
+      'ACCESS_COARSE_LOCATION',
+      'ACCESS_BACKGROUND_LOCATION',
+      'INTERNET',
+      'ACCESS_NETWORK_STATE',
+      'BODY_SENSORS',
+      'FOREGROUND_SERVICE',
+      'RECEIVE_BOOT_COMPLETED',
+      'POST_NOTIFICATIONS',
+    ],
+    predictiveBackGestureEnabled: false,
+  },
+  web: {
+    bundler: 'metro',
+    output: 'static',
+    favicon: './assets/images/favicon.png',
+  },
+  plugins: [
+    'expo-router',
+    'expo-secure-store',
+    [
+      'expo-location',
+      {
+        locationAlwaysAndWhenInUsePermission:
+          'Geofence Mobile doit accéder à votre position en arrière-plan pour continuer la transmission.',
+        isAndroidBackgroundLocationEnabled: true,
+        isIosBackgroundLocationEnabled: true,
+      },
+    ],
+    [
+      'expo-notifications',
+      {
+        icon: './assets/images/icon.png',
+        color: '#2563EB',
+      },
+    ],
+    [
+      'expo-splash-screen',
+      {
+        image: './assets/images/splash-icon.png',
+        resizeMode: 'contain',
+        backgroundColor: '#F8FAFC',
+      },
+    ],
+    [
+      'expo-screen-orientation',
+      {
+        initialOrientation: 'PORTRAIT_UP',
+      },
+    ],
+  ],
+  experiments: {
+    typedRoutes: true,
+  },
+});

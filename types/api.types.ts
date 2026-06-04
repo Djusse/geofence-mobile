@@ -1,0 +1,28 @@
+export interface GeoJSONPoint {
+  type: 'Point';
+  coordinates: [number, number];
+}
+
+export interface AppareilInfo {
+  plateforme: 'ios' | 'android';
+  version: string;
+}
+
+export interface MeasurePayload {
+  parametreId: string;
+  capteurId: string;
+  valeur: number | string | GeoJSONPoint;
+  timestampCapture: string;
+  /** Présent et `true` lorsque la mesure provient du mode simulation. */
+  simulated?: boolean;
+}
+
+export interface GeofenceBatchRequest {
+  timestamp: string;
+  appareil: AppareilInfo;
+  mesures: MeasurePayload[];
+}
+
+export interface GeofenceTestRequest {
+  mesures: [];
+}
