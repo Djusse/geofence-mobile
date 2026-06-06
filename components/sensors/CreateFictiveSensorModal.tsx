@@ -14,7 +14,25 @@ import { CUSTOM_SENSOR_FREQUENCY_OPTIONS, SENSOR_TYPE_LABELS } from '@/constants
 import { borderRadius, colors, spacing, typography } from '@/constants/theme';
 import type { CreateCustomSensorInput, SensorType } from '@/types/sensor.types';
 import { DEFAULT_GEOSPATIAL_BOUNDS, getDefaultSimulationConfigForType } from '@/utils/customSensors';
-import { validateParameterId } from '@/utils/validators';
+import {
+  hasErrors,
+  validateGeospatialBounds,
+  validateNumericRange,
+  validateParameterId,
+  validateStringValues,
+} from '@/utils/validators';
+
+interface FieldErrors {
+  name?: string;
+  parametreId?: string;
+  min?: string;
+  max?: string;
+  possibleValues?: string;
+  latMin?: string;
+  latMax?: string;
+  lngMin?: string;
+  lngMax?: string;
+}
 
 interface CreateFictiveSensorModalProps {
   visible: boolean;
@@ -40,7 +58,7 @@ export function CreateFictiveSensorModal({
   const [latMax, setLatMax] = useState(String(DEFAULT_GEOSPATIAL_BOUNDS.latMax));
   const [lngMin, setLngMin] = useState(String(DEFAULT_GEOSPATIAL_BOUNDS.lngMin));
   const [lngMax, setLngMax] = useState(String(DEFAULT_GEOSPATIAL_BOUNDS.lngMax));
-  const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   const defaults = useMemo(() => getDefaultSimulationConfigForType(type), [type]);
 
@@ -56,7 +74,49 @@ export function CreateFictiveSensorModal({
     setLatMax(String(DEFAULT_GEOSPATIAL_BOUNDS.latMax));
     setLngMin(String(DEFAULT_GEOSPATIAL_BOUNDS.lngMin));
     setLngMax(String(DEFAULT_GEOSPATIAL_BOUNDS.lngMax));
-    setError(null);
+    setFieldErrors({});
+  };
+
+  const clearFieldError = (field: keyof FieldErrors) => {
+    setFieldErrors((current) => {
+      if (!current[field]) {
+        return current;
+      }
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+  };
+
+  const validate = (trimmedName: string, trimmedParamId: string): FieldErrors => {
+    const errors: FieldErrors = {};
+
+    if (!trimmedName) {
+      errors.name = 'Le nom du capteur est requis.';
+    }
+    if (!validateParameterId(trimmedParamId)) {
+      errors.parametreId = 'ID paramètre requis (sans espaces).';
+    }
+
+    if (type === 'NUMERIQUE') {
+      const rangeErrors = validateNumericRange(min, max);
+      errors.min = rangeErrors.min;
+      errors.max = rangeErrors.max;
+    } else if (type === 'CHAINE') {
+      const values = possibleValues.split(',').map((value) => value.trim()).filter(Boolean);
+      const stringError = validateStringValues(values);
+      if (stringError) {
+        errors.possibleValues = stringError;
+      }
+    } else if (type === 'GEOSPATIAL') {
+      const geoErrors = validateGeospatialBounds({ latMin, latMax, lngMin, lngMax });
+      errors.latMin = geoErrors.latMin;
+      errors.latMax = geoErrors.latMax;
+      errors.lngMin = geoErrors.lngMin;
+      errors.lngMax = geoErrors.lngMax;
+    }
+
+    return errors;
   };
 
   const handleClose = () => {
@@ -68,12 +128,9 @@ export function CreateFictiveSensorModal({
     const trimmedName = name.trim();
     const trimmedParamId = parametreId.trim();
 
-    if (!trimmedName) {
-      setError('Le nom du capteur est requis.');
-      return;
-    }
-    if (!validateParameterId(trimmedParamId)) {
-      setError('L\'ID paramètre est requis (sans espaces).');
+    const errors = validate(trimmedName, trimmedParamId);
+    if (hasErrors(errors)) {
+      setFieldErrors(errors);
       return;
     }
 
@@ -116,14 +173,27 @@ export function CreateFictiveSensorModal({
               Génère des données simulées et les envoie à Geofence via l'ID paramètre.
             </Text>
 
-            <Input label="Nom du capteur" value={name} onChangeText={setName} placeholder="ex. Température simulée" />
+            <Input
+              label="Nom du capteur"
+              value={name}
+              onChangeText={(text) => {
+                setName(text);
+                clearFieldError('name');
+              }}
+              placeholder="ex. Température simulée"
+              error={fieldErrors.name}
+            />
             <Input
               label="ID paramètre Geofence"
               value={parametreId}
-              onChangeText={setParametreId}
+              onChangeText={(text) => {
+                setParametreId(text);
+                clearFieldError('parametreId');
+              }}
               placeholder="ex. param_temp_sim"
               autoCapitalize="none"
               autoCorrect={false}
+              error={fieldErrors.parametreId}
             />
 
             <Text style={styles.sectionLabel}>Type de donnée</Text>
@@ -131,7 +201,13 @@ export function CreateFictiveSensorModal({
               {SENSOR_TYPES.map((sensorType) => (
                 <Pressable
                   key={sensorType}
-                  onPress={() => setType(sensorType)}
+                  onPress={() => {
+                    setType(sensorType);
+                    setFieldErrors((current) => ({
+                      name: current.name,
+                      parametreId: current.parametreId,
+                    }));
+                  }}
                   style={[styles.typeChip, type === sensorType && styles.typeChipActive]}
                 >
                   <Text style={[styles.typeChipText, type === sensorType && styles.typeChipTextActive]}>
@@ -146,10 +222,29 @@ export function CreateFictiveSensorModal({
                 <Input label="Unité (optionnel)" value={unit} onChangeText={setUnit} placeholder="ex. °C" />
                 <View style={styles.row}>
                   <View style={styles.half}>
-                    <Input label="Min" value={min} onChangeText={setMin} keyboardType="numeric" />
+                    <Input
+                      label="Min"
+                      value={min}
+                      onChangeText={(text) => {
+                        setMin(text);
+                        clearFieldError('min');
+                        clearFieldError('max');
+                      }}
+                      keyboardType="numeric"
+                      error={fieldErrors.min}
+                    />
                   </View>
                   <View style={styles.half}>
-                    <Input label="Max" value={max} onChangeText={setMax} keyboardType="numeric" />
+                    <Input
+                      label="Max"
+                      value={max}
+                      onChangeText={(text) => {
+                        setMax(text);
+                        clearFieldError('max');
+                      }}
+                      keyboardType="numeric"
+                      error={fieldErrors.max}
+                    />
                   </View>
                 </View>
               </>
@@ -159,10 +254,14 @@ export function CreateFictiveSensorModal({
               <Input
                 label="Valeurs possibles (virgules)"
                 value={possibleValues}
-                onChangeText={setPossibleValues}
+                onChangeText={(text) => {
+                  setPossibleValues(text);
+                  clearFieldError('possibleValues');
+                }}
                 placeholder="actif, inactif, maintenance"
                 autoCapitalize="none"
                 autoCorrect={false}
+                error={fieldErrors.possibleValues}
               />
             ) : null}
 
@@ -170,24 +269,64 @@ export function CreateFictiveSensorModal({
               <>
                 <View style={styles.row}>
                   <View style={styles.half}>
-                    <Input label="Lat min" value={latMin} onChangeText={setLatMin} keyboardType="decimal-pad" />
+                    <Input
+                      label="Lat min"
+                      value={latMin}
+                      onChangeText={(text) => {
+                        setLatMin(text);
+                        clearFieldError('latMin');
+                        clearFieldError('latMax');
+                      }}
+                      keyboardType="decimal-pad"
+                      error={fieldErrors.latMin}
+                    />
                   </View>
                   <View style={styles.half}>
-                    <Input label="Lat max" value={latMax} onChangeText={setLatMax} keyboardType="decimal-pad" />
+                    <Input
+                      label="Lat max"
+                      value={latMax}
+                      onChangeText={(text) => {
+                        setLatMax(text);
+                        clearFieldError('latMax');
+                      }}
+                      keyboardType="decimal-pad"
+                      error={fieldErrors.latMax}
+                    />
                   </View>
                 </View>
                 <View style={styles.row}>
                   <View style={styles.half}>
-                    <Input label="Lng min" value={lngMin} onChangeText={setLngMin} keyboardType="decimal-pad" />
+                    <Input
+                      label="Lng min"
+                      value={lngMin}
+                      onChangeText={(text) => {
+                        setLngMin(text);
+                        clearFieldError('lngMin');
+                        clearFieldError('lngMax');
+                      }}
+                      keyboardType="decimal-pad"
+                      error={fieldErrors.lngMin}
+                    />
                   </View>
                   <View style={styles.half}>
-                    <Input label="Lng max" value={lngMax} onChangeText={setLngMax} keyboardType="decimal-pad" />
+                    <Input
+                      label="Lng max"
+                      value={lngMax}
+                      onChangeText={(text) => {
+                        setLngMax(text);
+                        clearFieldError('lngMax');
+                      }}
+                      keyboardType="decimal-pad"
+                      error={fieldErrors.lngMax}
+                    />
                   </View>
                 </View>
               </>
             ) : null}
 
-            {error ? <Text style={styles.error}>{error}</Text> : null}
+            {hasErrors(fieldErrors) ? (
+              <Text style={styles.error}>Corrigez les champs en rouge avant de créer le capteur.</Text>
+            ) : null}
 
             <View style={styles.actions}>
               <Button title="Annuler" variant="secondary" onPress={handleClose} style={styles.actionButton} />

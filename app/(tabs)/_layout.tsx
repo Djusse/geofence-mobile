@@ -1,41 +1,42 @@
 import { SymbolView } from 'expo-symbols';
 import { Tabs, router, type Href } from 'expo-router';
 import { Pressable } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CURVED_TAB_BAR_CONTENT_INSET, CurvedTabBar } from '@/components/ui/CurvedTabBar';
 import { colors, typography } from '@/constants/theme';
 import { useSensorAvailability } from '@/hooks/useSensorAvailability';
 import { useAppStore } from '@/store/appStore';
 
 export default function TabLayout() {
   const consecutiveErrors = useAppStore((state) => state.consecutiveErrors);
+  const insets = useSafeAreaInsets();
   useSensorAvailability();
+
+  const tabBarInset = CURVED_TAB_BAR_CONTENT_INSET + Math.max(insets.bottom, 8);
 
   return (
     <Tabs
+      tabBar={(props) => <CurvedTabBar {...props} />}
       screenOptions={{
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.inkMuted,
+        tabBarShowLabel: false,
         tabBarStyle: {
-          backgroundColor: colors.white,
-          borderTopColor: colors.border,
+          position: 'absolute',
+          backgroundColor: 'transparent',
+          borderTopWidth: 0,
+          elevation: 0,
         },
         headerStyle: { backgroundColor: colors.white },
         headerTintColor: colors.ink,
         headerTitleStyle: { fontWeight: typography.fontWeight.semibold },
         headerShadowVisible: false,
+        sceneStyle: { paddingBottom: tabBarInset },
       }}
     >
       <Tabs.Screen
         name="dashboard"
         options={{
           title: 'Dashboard',
-          tabBarIcon: ({ color }) => (
-            <SymbolView
-              name={{ ios: 'gauge.with.dots.needle.67percent', android: 'speed', web: 'speed' }}
-              tintColor={color}
-              size={24}
-            />
-          ),
           headerRight: () => (
             <Pressable
               onPress={() => router.push('/settings' as Href)}
@@ -59,13 +60,6 @@ export default function TabLayout() {
         name="sensors"
         options={{
           title: 'Capteurs',
-          tabBarIcon: ({ color }) => (
-            <SymbolView
-              name={{ ios: 'sensor.tag.radiowaves.forward', android: 'sensors', web: 'sensors' }}
-              tintColor={color}
-              size={24}
-            />
-          ),
         }}
       />
       <Tabs.Screen
@@ -73,13 +67,6 @@ export default function TabLayout() {
         options={{
           title: 'Logs',
           tabBarBadge: consecutiveErrors > 0 ? consecutiveErrors : undefined,
-          tabBarIcon: ({ color }) => (
-            <SymbolView
-              name={{ ios: 'list.bullet.rectangle', android: 'list', web: 'list' }}
-              tintColor={color}
-              size={24}
-            />
-          ),
         }}
       />
     </Tabs>
