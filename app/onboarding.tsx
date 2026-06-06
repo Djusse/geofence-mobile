@@ -31,12 +31,12 @@ import { validateSendingLink } from '@/utils/validators';
 
 type OnboardingStep = 'intro' | 'link' | 'parameters';
 
-const ONBOARDING_STEPS = ['Introduction', 'Lien d\'envoi', 'Paramètres'];
+const ONBOARDING_STEPS = ['Lien d\'envoi', 'Paramètres'];
 
 const GUIDE_ITEMS = [
   'Créez un objet dans la plateforme Geofence',
-  'Copiez le lien d\'envoi HTTPS fourni',
-  'Testez la connexion puis activez vos capteurs',
+  'Copiez le lien HTTPS complet (objet + clé API) depuis la page Appareil',
+  'Testez la connexion puis mappez les UUID paramètres de vos capteurs',
 ];
 
 export default function OnboardingScreen() {
@@ -171,15 +171,15 @@ export default function OnboardingScreen() {
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
           <ScrollView contentContainerStyle={styles.scrollContent}>
-            <StepIndicator steps={ONBOARDING_STEPS} currentStep={2} />
+            <StepIndicator steps={ONBOARDING_STEPS} currentStep={1} />
 
             <Animated.View entering={SlideInRight.duration(350)}>
               <Text style={styles.title}>Mapping des paramètres</Text>
               <Text style={styles.subtitle}>
-                Associez un ID paramètre Geofence à chaque capteur (optionnel).
+                Associez l&apos;UUID de chaque paramètre Geofence au capteur correspondant.
                 {MOCK_CONNECTIVITY_TEST
                   ? ' En mode simulation, des IDs par défaut seront générés automatiquement.'
-                  : ''}
+                  : ' Les UUID sont visibles dans la plateforme web (page objet → paramètres).'}
               </Text>
             </Animated.View>
 
@@ -226,7 +226,7 @@ export default function OnboardingScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView contentContainerStyle={styles.scrollContent}>
-          <StepIndicator steps={ONBOARDING_STEPS} currentStep={1} />
+          <StepIndicator steps={ONBOARDING_STEPS} currentStep={0} />
 
           <Animated.View entering={FadeInDown.duration(500)}>
             <Text style={styles.title}>Lien d&apos;envoi</Text>

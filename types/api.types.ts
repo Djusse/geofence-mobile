@@ -23,6 +23,16 @@ export interface GeofenceBatchRequest {
   mesures: MeasurePayload[];
 }
 
-export interface GeofenceTestRequest {
-  mesures: [];
+export interface LatLngValeur {
+  lat: number;
+  lng: number;
+}
+
+export type ValeurIngestionV1 = number | string | LatLngValeur | GeoJSONPoint;
+
+export interface RequeteIngestionMesureV1 {
+  parametreId: string;
+  valeur: ValeurIngestionV1;
+  timestamp?: string;
+  metadonnees?: Record<string, unknown>;
 }

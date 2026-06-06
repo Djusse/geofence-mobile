@@ -1,3 +1,4 @@
+import { MOCK_CONNECTIVITY_TEST } from '@/constants/config';
 import { geofenceApi } from '@/services/api/geofence';
 import {
   buildBatchPayload,
@@ -8,9 +9,10 @@ import { useAppStore } from '@/store/appStore';
 import { useLogStore } from '@/store/logStore';
 import { useSensorStore } from '@/store/sensorStore';
 import type { GeofenceBatchRequest } from '@/types/api.types';
-import type { SendResult } from '@/types/common.types';
+import type { BatchSendResult } from '@/types/common.types';
 import type { LogEntry } from '@/types/log.types';
 import type { SensorConfig, SensorValue } from '@/types/sensor.types';
+import { validateParameterUuid } from '@/utils/validators';
 
 const lastSentAtBySensorId = new Map<string, Date>();
 
@@ -32,16 +34,15 @@ function createLogId(): string {
 }
 
 function createLogEntry(
-  result: SendResult,
+  result: BatchSendResult,
   payload: GeofenceBatchRequest,
-  measureCount: number,
 ): LogEntry {
   return {
     id: createLogId(),
     timestamp: new Date(),
     status: result.success ? 'success' : 'error',
     httpCode: result.httpCode,
-    measureCount,
+    measureCount: result.measureCount,
     duration: result.duration,
     errorMessage: result.error,
     payload,
@@ -52,7 +53,14 @@ function markSensorSent(sensorId: string, sentAt: Date): void {
   lastSentAtBySensorId.set(sensorId, sentAt);
 }
 
-export async function runTransmissionCycle(): Promise<SendResult | null> {
+function isValidParameterId(parametreId: string): boolean {
+  if (MOCK_CONNECTIVITY_TEST) {
+    return parametreId.trim().length > 0;
+  }
+  return validateParameterUuid(parametreId);
+}
+
+export async function runTransmissionCycle(): Promise<BatchSendResult | null> {
   const { isTransmitting, sendingLink, networkStatus } = useAppStore.getState();
   if (!isTransmitting || !sendingLink) {
     return null;
@@ -76,7 +84,7 @@ export async function runTransmissionCycle(): Promise<SendResult | null> {
 
   for (const sensor of sensorsToSend) {
     const parametreId = parameterMappings.get(sensor.id);
-    if (!parametreId) {
+    if (!parametreId || !isValidParameterId(parametreId)) {
       continue;
     }
 
@@ -100,20 +108,40 @@ export async function runTransmissionCycle(): Promise<SendResult | null> {
   const payload = buildBatchPayload(measureInputs, sendingLink);
 
   if (!networkStatus.connected) {
-    return null;
+    const offlineResult: BatchSendResult = {
+      success: false,
+      httpCode: 0,
+      duration: 0,
+      error: 'Hors ligne — envoi reporté',
+      category: 'network',
+      measureCount: measureInputs.length,
+      successCount: 0,
+      sentSensorIds: [],
+    };
+    useAppStore.getState().recordError(offlineResult.error);
+    useLogStore.getState().addLog(createLogEntry(offlineResult, payload));
+    return offlineResult;
   }
 
   const result = await geofenceApi.sendBatch(sendingLink, payload);
   const sentAt = new Date();
 
+  if (result.sentSensorIds.length > 0) {
+    measureInputs
+      .filter(({ sensor }) => result.sentSensorIds.includes(sensor.id))
+      .forEach(({ sensor }) => markSensorSent(sensor.id, sentAt));
+  }
+
   if (result.success) {
-    measureInputs.forEach(({ sensor }) => markSensorSent(sensor.id, sentAt));
     useAppStore.getState().recordSuccess();
   } else {
     useAppStore.getState().recordError(result.error);
+    if (result.fatal) {
+      useAppStore.getState().stopTransmission();
+    }
   }
 
-  useLogStore.getState().addLog(createLogEntry(result, payload, measureInputs.length));
+  useLogStore.getState().addLog(createLogEntry(result, payload));
 
   return result;
 }

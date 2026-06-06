@@ -24,6 +24,14 @@ export interface SendResult {
   duration: number;
   error?: string;
   category?: SendErrorCategory;
+  /** Arrêt de transmission recommandé (401/403). */
+  fatal?: boolean;
+}
+
+export interface BatchSendResult extends SendResult {
+  measureCount: number;
+  successCount: number;
+  sentSensorIds: string[];
 }
 
 export interface AppStatus {

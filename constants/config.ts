@@ -21,6 +21,10 @@ export const RESET_CONFIRMATION_WORD_LENGTH = 8;
 export const SIMULATION_FLAG_KEY = 'simulated' as const;
 
 /** PoC : mode simulation sans backend (test connexion mock, IDs auto, pas d'appels API réels). */
-export const MOCK_CONNECTIVITY_TEST = true;
+export const MOCK_CONNECTIVITY_TEST =
+  process.env.EXPO_PUBLIC_MOCK_CONNECTIVITY === 'true';
+
+/** Nombre maximal de requêtes d'ingestion parallèles par cycle. */
+export const INGESTION_CONCURRENCY = 3;
 
 export const SIMULATED_PARAMETER_ID_PREFIX = 'sim_';
