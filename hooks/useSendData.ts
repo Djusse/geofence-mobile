@@ -2,22 +2,12 @@ import { useEffect, useRef } from 'react';
 import * as Network from 'expo-network';
 
 import { mapNetworkStateToStatus } from '@/services/sensors/systemService';
-import {
-  getMinimumActiveFrequency,
-  resetTransmissionTracking,
-  runTransmissionCycle,
-} from '@/services/transmission/transmissionService';
+import { resetTransmissionTracking, runTransmissionCycle } from '@/services/transmission/transmissionService';
 import { useAppStore } from '@/store/appStore';
-import { useSensorStore } from '@/store/sensorStore';
 
 export function useSendData() {
   const isTransmitting = useAppStore((state) => state.isTransmitting);
-  const sensors = useSensorStore((state) => state.sensors);
-  const sensorsRef = useRef(sensors);
-
-  useEffect(() => {
-    sensorsRef.current = sensors;
-  }, [sensors]);
+  const transmissionIntervalSeconds = useAppStore((state) => state.transmissionIntervalSeconds);
 
   useEffect(() => {
     let mounted = true;
@@ -56,20 +46,19 @@ export function useSendData() {
       return;
     }
 
-    const minimumIntervalMs =
-      (getMinimumActiveFrequency(sensorsRef.current) ?? 10) * 1000;
+    const intervalMs = transmissionIntervalSeconds * 1000;
 
     void runTransmissionCycle();
 
     const intervalId = setInterval(() => {
       void runTransmissionCycle();
-    }, minimumIntervalMs);
+    }, intervalMs);
 
     return () => {
       clearInterval(intervalId);
       resetTransmissionTracking();
     };
-  }, [isTransmitting]);
+  }, [isTransmitting, transmissionIntervalSeconds]);
 }
 
 export default useSendData;

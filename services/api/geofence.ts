@@ -3,14 +3,11 @@ import { Platform } from 'react-native';
 
 import {
   APP_VERSION,
-  INGESTION_CONCURRENCY,
   MOCK_CONNECTIVITY_TEST,
-  USE_BATCH_INGESTION,
 } from '@/constants/config';
 import type {
   GeofenceBatchRequest,
   ReponseIngestionLotV1,
-  ReponseIngestionMesureV1,
   RequeteIngestionMesureV1,
 } from '@/types/api.types';
 import type { BatchSendResult, SendResult } from '@/types/common.types';
@@ -93,74 +90,6 @@ async function getFromGeofence(url: string): Promise<SendResult> {
   } catch (error) {
     return mapAxiosError(error, startedAt);
   }
-}
-
-function parseIngestionResponse(data: unknown): Pick<SendResult, 'alertesDeclenchees'> {
-  if (!data || typeof data !== 'object') {
-    return {};
-  }
-  const response = data as ReponseIngestionMesureV1;
-  if (typeof response.alertesDeclenchees === 'number' && response.alertesDeclenchees >= 0) {
-    return { alertesDeclenchees: response.alertesDeclenchees };
-  }
-  return {};
-}
-
-async function postToGeofence(url: string, payload: RequeteIngestionMesureV1): Promise<SendResult> {
-  const startedAt = Date.now();
-  try {
-    const response = await apiClient.post(url, payload);
-    return {
-      success: true,
-      httpCode: response.status,
-      duration: Date.now() - startedAt,
-      ...parseIngestionResponse(response.data),
-    };
-  } catch (error) {
-    return mapAxiosError(error, startedAt);
-  }
-}
-
-async function mapWithConcurrency<TInput, TResult>(
-  items: TInput[],
-  mapper: (item: TInput) => Promise<TResult>,
-  concurrency: number,
-): Promise<TResult[]> {
-  if (items.length === 0) {
-    return [];
-  }
-
-  const results: TResult[] = new Array(items.length);
-  let nextIndex = 0;
-
-  async function worker(): Promise<void> {
-    while (nextIndex < items.length) {
-      const currentIndex = nextIndex;
-      nextIndex += 1;
-      results[currentIndex] = await mapper(items[currentIndex]);
-    }
-  }
-
-  const workers = Array.from(
-    { length: Math.min(concurrency, items.length) },
-    () => worker(),
-  );
-  await Promise.all(workers);
-  return results;
-}
-
-export async function sendMeasure(
-  parsedLink: ParsedSendingLink,
-  request: RequeteIngestionMesureV1,
-): Promise<SendResult> {
-  if (MOCK_CONNECTIVITY_TEST) {
-    return {
-      success: true,
-      httpCode: 200,
-      duration: 0,
-    };
-  }
-  return postToGeofence(parsedLink.ingestUrl, request);
 }
 
 async function sendBatchViaLot(
@@ -253,66 +182,7 @@ export async function sendBatch(
 
   const requests = buildIngestionRequests(payload);
 
-  if (USE_BATCH_INGESTION && measureCount > 1) {
-    return sendBatchViaLot(parsedLink, payload, requests, startedAt);
-  }
-
-  const results = await mapWithConcurrency(
-    payload.mesures.map((measure, index) => ({
-      measure,
-      request: requests[index],
-    })),
-    async ({ request }) => sendMeasure(parsedLink, request),
-    INGESTION_CONCURRENCY,
-  );
-
-  const sentSensorIds: string[] = [];
-  let fatalResult: SendResult | null = null;
-  let firstError: SendResult | null = null;
-  let totalAlertesDeclenchees = 0;
-
-  results.forEach((result, index) => {
-    if (result.success) {
-      sentSensorIds.push(payload.mesures[index].capteurId);
-      totalAlertesDeclenchees += result.alertesDeclenchees ?? 0;
-      return;
-    }
-    if (!firstError) {
-      firstError = result;
-    }
-    if (result.fatal) {
-      fatalResult = result;
-    }
-  });
-
-  const successCount = sentSensorIds.length;
-  const duration = Date.now() - startedAt;
-  const blockingResult = fatalResult ?? firstError;
-
-  if (successCount === measureCount) {
-    return {
-      success: true,
-      httpCode: 200,
-      duration,
-      measureCount,
-      successCount,
-      sentSensorIds,
-      alertesDeclenchees: totalAlertesDeclenchees > 0 ? totalAlertesDeclenchees : undefined,
-    };
-  }
-
-  return {
-    success: false,
-    httpCode: blockingResult?.httpCode ?? 0,
-    duration,
-    error: blockingResult?.error ?? 'Échec partiel ou total de l\'envoi',
-    category: blockingResult?.category ?? 'unknown',
-    fatal: blockingResult?.fatal,
-    measureCount,
-    successCount,
-    sentSensorIds,
-    alertesDeclenchees: totalAlertesDeclenchees > 0 ? totalAlertesDeclenchees : undefined,
-  };
+  return sendBatchViaLot(parsedLink, payload, requests, startedAt);
 }
 
 export async function testConnectivity(link: string): Promise<SendResult> {
@@ -355,7 +225,6 @@ export function buildAppareilInfo() {
 }
 
 export const geofenceApi = {
-  sendMeasure,
   sendBatch,
   testConnectivity,
   buildAppareilInfo,

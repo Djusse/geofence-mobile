@@ -1,6 +1,9 @@
 import { create } from 'zustand';
 
-import { CONSECUTIVE_ERROR_THRESHOLD } from '@/constants/config';
+import {
+  CONSECUTIVE_ERROR_THRESHOLD,
+  DEFAULT_TRANSMISSION_INTERVAL_SECONDS,
+} from '@/constants/config';
 import { storageService } from '@/services/storage/storageService';
 import type { NetworkStatus } from '@/types/common.types';
 
@@ -18,6 +21,8 @@ interface AppStoreState {
   wasTransmitting: boolean;
   autoRestart: boolean;
   notificationsEnabled: boolean;
+  /** Intervalle fixe entre deux envois groupés (tous paramètres actifs). */
+  transmissionIntervalSeconds: number;
   lastSuccessAt: Date | null;
   lastErrorAt: Date | null;
   totalSent: number;
@@ -33,6 +38,7 @@ interface AppStoreState {
   setNetworkStatus: (status: NetworkStatus) => void;
   setAutoRestart: (enabled: boolean) => Promise<void>;
   setNotificationsEnabled: (enabled: boolean) => Promise<void>;
+  setTransmissionIntervalSeconds: (seconds: number) => Promise<void>;
   hydrateFromStorage: () => Promise<void>;
   resetApp: () => void;
 }
@@ -48,6 +54,7 @@ const INITIAL_STATE: Omit<
   | 'setNetworkStatus'
   | 'setAutoRestart'
   | 'setNotificationsEnabled'
+  | 'setTransmissionIntervalSeconds'
   | 'hydrateFromStorage'
   | 'resetApp'
 > = {
@@ -57,6 +64,7 @@ const INITIAL_STATE: Omit<
   wasTransmitting: false,
   autoRestart: false,
   notificationsEnabled: true,
+  transmissionIntervalSeconds: DEFAULT_TRANSMISSION_INTERVAL_SECONDS,
   lastSuccessAt: null,
   lastErrorAt: null,
   totalSent: 0,
@@ -70,13 +78,25 @@ async function persistPreferences(state: {
   autoRestart: boolean;
   notificationsEnabled: boolean;
   wasTransmitting: boolean;
+  transmissionIntervalSeconds: number;
 }): Promise<void> {
   await storageService.saveAppPreferences({
     isConfigured: state.isConfigured,
     autoRestart: state.autoRestart,
     notificationsEnabled: state.notificationsEnabled,
     wasTransmitting: state.wasTransmitting,
+    transmissionIntervalSeconds: state.transmissionIntervalSeconds,
   });
+}
+
+function snapshotPreferences(state: AppStoreState) {
+  return {
+    isConfigured: state.isConfigured,
+    autoRestart: state.autoRestart,
+    notificationsEnabled: state.notificationsEnabled,
+    wasTransmitting: state.wasTransmitting,
+    transmissionIntervalSeconds: state.transmissionIntervalSeconds,
+  };
 }
 
 export const useAppStore = create<AppStoreState>((set, get) => ({
@@ -89,30 +109,17 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
 
   setConfigured: async (isConfigured) => {
     set({ isConfigured });
-    const { autoRestart, notificationsEnabled, wasTransmitting } = get();
-    await persistPreferences({ isConfigured, autoRestart, notificationsEnabled, wasTransmitting });
+    await persistPreferences(snapshotPreferences(get()));
   },
 
   startTransmission: () => {
     set({ isTransmitting: true, wasTransmitting: true });
-    const { isConfigured, autoRestart, notificationsEnabled } = get();
-    void persistPreferences({
-      isConfigured,
-      autoRestart,
-      notificationsEnabled,
-      wasTransmitting: true,
-    });
+    void persistPreferences(snapshotPreferences(get()));
   },
 
   stopTransmission: () => {
     set({ isTransmitting: false, wasTransmitting: false });
-    const { isConfigured, autoRestart, notificationsEnabled } = get();
-    void persistPreferences({
-      isConfigured,
-      autoRestart,
-      notificationsEnabled,
-      wasTransmitting: false,
-    });
+    void persistPreferences(snapshotPreferences(get()));
   },
 
   recordSuccess: () =>
@@ -150,14 +157,17 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
 
   setAutoRestart: async (autoRestart) => {
     set({ autoRestart });
-    const { isConfigured, notificationsEnabled, wasTransmitting } = get();
-    await persistPreferences({ isConfigured, autoRestart, notificationsEnabled, wasTransmitting });
+    await persistPreferences(snapshotPreferences(get()));
   },
 
   setNotificationsEnabled: async (notificationsEnabled) => {
     set({ notificationsEnabled });
-    const { isConfigured, autoRestart, wasTransmitting } = get();
-    await persistPreferences({ isConfigured, autoRestart, notificationsEnabled, wasTransmitting });
+    await persistPreferences(snapshotPreferences(get()));
+  },
+
+  setTransmissionIntervalSeconds: async (transmissionIntervalSeconds) => {
+    set({ transmissionIntervalSeconds });
+    await persistPreferences(snapshotPreferences(get()));
   },
 
   hydrateFromStorage: async () => {
@@ -172,6 +182,8 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       autoRestart: preferences?.autoRestart ?? false,
       notificationsEnabled: preferences?.notificationsEnabled ?? true,
       wasTransmitting: preferences?.wasTransmitting ?? false,
+      transmissionIntervalSeconds:
+        preferences?.transmissionIntervalSeconds ?? DEFAULT_TRANSMISSION_INTERVAL_SECONDS,
     });
   },
 

@@ -7,6 +7,7 @@ import { SparklineChart } from '@/components/dashboard/SparklineChart';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { colors, spacing, typography } from '@/constants/theme';
+import { useAppStore } from '@/store/appStore';
 import type { SensorConfig, SensorValuePayload } from '@/types/sensor.types';
 import { formatRelativeTime, formatSensorValue } from '@/utils/formatters';
 
@@ -51,7 +52,8 @@ export function ValueDisplay({
   onPress,
 }: ValueDisplayProps) {
   const { width: windowWidth } = useWindowDimensions();
-  const freshness = getFreshness(timestamp, sensor.frequencySeconds);
+  const transmissionIntervalSeconds = useAppStore((state) => state.transmissionIntervalSeconds);
+  const freshness = getFreshness(timestamp, transmissionIntervalSeconds);
   const displayValue =
     value != null ? formatSensorValue(value, sensor.type, sensor.unit) : '—';
   const sparklineWidth = Math.max(windowWidth - spacing.md * 4, 160);

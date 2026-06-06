@@ -28,6 +28,7 @@ import { ValueDisplay } from '@/components/dashboard/ValueDisplay';
 import { Button } from '@/components/ui/Button';
 import { Logo } from '@/components/ui/Logo';
 import { DASHBOARD_LOG_PREVIEW_COUNT } from '@/constants/config';
+import { getFrequencyLabel } from '@/constants/frequencies';
 import { borderRadius, colors, spacing, typography } from '@/constants/theme';
 import { useBackgroundTask } from '@/hooks/useBackgroundTask';
 import { useLocation } from '@/hooks/useLocation';
@@ -50,6 +51,7 @@ export default function DashboardScreen() {
   const totalSent = useAppStore((state) => state.totalSent);
   const totalErrors = useAppStore((state) => state.totalErrors);
   const consecutiveErrors = useAppStore((state) => state.consecutiveErrors);
+  const transmissionIntervalSeconds = useAppStore((state) => state.transmissionIntervalSeconds);
 
   const activeSensorIds = useSensorStore((state) => state.activeSensorIds);
   const sensors = useSensorStore((state) => state.sensors);
@@ -167,6 +169,12 @@ export default function DashboardScreen() {
           style={styles.transmissionButton}
         />
       </Animated.View>
+
+      <Text style={styles.intervalHint}>
+        Envoi groupé : {getFrequencyLabel(transmissionIntervalSeconds)} —{' '}
+        {activeSensors.length} capteur{activeSensors.length > 1 ? 's' : ''} actif
+        {activeSensors.length > 1 ? 's' : ''} par requête
+      </Text>
 
       {autoRestart ? (
         <Text style={styles.autoRestartHint}>Redémarrage automatique activé</Text>
@@ -299,6 +307,12 @@ const styles = StyleSheet.create({
   transmissionButton: {
     marginBottom: spacing.sm,
     minHeight: 56,
+  },
+  intervalHint: {
+    fontSize: typography.fontSize.xs,
+    color: colors.inkMuted,
+    textAlign: 'center',
+    marginBottom: spacing.sm,
   },
   autoRestartHint: {
     fontSize: typography.fontSize.xs,

@@ -21,7 +21,6 @@ export default function SensorsScreen() {
   const sensors = useSensorStore((state) => state.sensors);
   const parameterMappings = useSensorStore((state) => state.parameterMappings);
   const toggleSensor = useSensorStore((state) => state.toggleSensor);
-  const setFrequency = useSensorStore((state) => state.setFrequency);
   const setParameterId = useSensorStore((state) => state.setParameterId);
   const setSimulationConfig = useSensorStore((state) => state.setSimulationConfig);
   const addCustomSensor = useSensorStore((state) => state.addCustomSensor);
@@ -160,7 +159,6 @@ export default function SensorsScreen() {
                   sensor={sensor}
                   parameterId={parameterMappings.get(sensor.id) ?? ''}
                   onToggle={handleToggle}
-                  onFrequencyChange={setFrequency}
                   onParameterIdChange={handleParameterIdChange}
                   onSimulationChange={setSimulationConfig}
                   onDelete={sensor.isCustom ? handleDeleteCustomSensor : undefined}

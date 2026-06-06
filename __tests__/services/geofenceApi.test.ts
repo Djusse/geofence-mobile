@@ -22,6 +22,7 @@ const mockedPost = apiClient.post as jest.MockedFunction<typeof apiClient.post>;
 const OBJECT_ID = '550e8400-e29b-41d4-a716-446655440000';
 const API_KEY = 'dev_testkey1234567890';
 const LINK = `https://api.geofence.local/v1/mesures/${OBJECT_ID}?apiKey=${API_KEY}`;
+const LOT_URL = `https://api.geofence.local/v1/mesures/${OBJECT_ID}/lot?apiKey=${API_KEY}`;
 
 describe('geofence API', () => {
   beforeEach(() => {
@@ -40,8 +41,11 @@ describe('geofence API', () => {
     expect(result.httpCode).toBe(200);
   });
 
-  it('sendBatch posts one request per measure', async () => {
-    mockedPost.mockResolvedValue({ status: 200, data: { accepte: true } });
+  it('sendBatch posts a single lot request with all measures', async () => {
+    mockedPost.mockResolvedValue({
+      status: 200,
+      data: { accepte: 2, alertesDeclenchees: 0, echecs: [] },
+    });
 
     const payload: GeofenceBatchRequest = {
       timestamp: '2026-06-03T12:00:00.000Z',
@@ -64,34 +68,32 @@ describe('geofence API', () => {
 
     const result = await sendBatch(LINK, payload);
 
-    expect(mockedPost).toHaveBeenCalledTimes(2);
-    expect(mockedPost).toHaveBeenCalledWith(LINK, {
-      parametreId: payload.mesures[0].parametreId,
-      valeur: 80,
-      timestamp: payload.mesures[0].timestampCapture,
-      metadonnees: expect.objectContaining({ capteurId: 'batterie' }),
-    });
-    expect(mockedPost).toHaveBeenCalledWith(LINK, {
-      parametreId: payload.mesures[1].parametreId,
-      valeur: { lat: 48.85, lng: 2.35 },
-      timestamp: payload.mesures[1].timestampCapture,
-      metadonnees: expect.objectContaining({ capteurId: 'gps_position' }),
-    });
+    expect(mockedPost).toHaveBeenCalledTimes(1);
+    expect(mockedPost).toHaveBeenCalledWith(
+      LOT_URL,
+      expect.objectContaining({
+        mesures: expect.arrayContaining([
+          expect.objectContaining({
+            parametreId: payload.mesures[0].parametreId,
+            valeur: 80,
+          }),
+          expect.objectContaining({
+            parametreId: payload.mesures[1].parametreId,
+            valeur: { lat: 48.85, lng: 2.35 },
+          }),
+        ]),
+      }),
+    );
     expect(result.success).toBe(true);
     expect(result.successCount).toBe(2);
     expect(result.sentSensorIds).toEqual(['batterie', 'gps_position']);
   });
 
-  it('sendBatch aggregates alertesDeclenchees from responses', async () => {
-    mockedPost
-      .mockResolvedValueOnce({
-        status: 200,
-        data: { accepte: true, alertesDeclenchees: 1 },
-      })
-      .mockResolvedValueOnce({
-        status: 200,
-        data: { accepte: true, alertesDeclenchees: 0 },
-      });
+  it('sendBatch aggregates alertesDeclenchees from lot response', async () => {
+    mockedPost.mockResolvedValue({
+      status: 200,
+      data: { accepte: 2, alertesDeclenchees: 1, echecs: [] },
+    });
 
     const payload: GeofenceBatchRequest = {
       timestamp: '2026-06-03T12:00:00.000Z',

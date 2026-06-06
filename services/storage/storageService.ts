@@ -34,6 +34,8 @@ export interface AppPreferences {
   autoRestart: boolean;
   notificationsEnabled: boolean;
   wasTransmitting?: boolean;
+  /** Intervalle entre deux envois groupés (secondes). */
+  transmissionIntervalSeconds?: number;
 }
 
 const DEFAULT_APP_PREFERENCES: AppPreferences = {

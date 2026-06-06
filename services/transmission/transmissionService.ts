@@ -1,10 +1,6 @@
 import { MOCK_CONNECTIVITY_TEST } from '@/constants/config';
 import { geofenceApi } from '@/services/api/geofence';
-import {
-  buildBatchPayload,
-  readSensor,
-  shouldIncludeSensor,
-} from '@/services/sensors/sensorService';
+import { buildBatchPayload, readSensor } from '@/services/sensors/sensorService';
 import { useAppStore } from '@/store/appStore';
 import { useLogStore } from '@/store/logStore';
 import { useSensorStore } from '@/store/sensorStore';
@@ -13,21 +9,6 @@ import type { BatchSendResult } from '@/types/common.types';
 import type { LogEntry } from '@/types/log.types';
 import type { SensorConfig, SensorValue } from '@/types/sensor.types';
 import { validateParameterUuid } from '@/utils/validators';
-
-const lastSentAtBySensorId = new Map<string, Date>();
-
-export function getMinimumActiveFrequency(sensors: SensorConfig[]): number | null {
-  const activeSensors = sensors.filter((sensor) => sensor.enabled);
-  if (activeSensors.length === 0) {
-    return null;
-  }
-
-  return Math.min(...activeSensors.map((sensor) => sensor.frequencySeconds));
-}
-
-export function resetTransmissionTracking(): void {
-  lastSentAtBySensorId.clear();
-}
 
 function createLogId(): string {
   return `log_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
@@ -50,15 +31,29 @@ function createLogEntry(
   };
 }
 
-function markSensorSent(sensorId: string, sentAt: Date): void {
-  lastSentAtBySensorId.set(sensorId, sentAt);
-}
-
 function isValidParameterId(parametreId: string): boolean {
   if (MOCK_CONNECTIVITY_TEST) {
     return parametreId.trim().length > 0;
   }
   return validateParameterUuid(parametreId);
+}
+
+/** Capteurs actifs avec UUID paramètre valide, prêts pour un envoi groupé. */
+export function getTransmittableSensors(
+  sensors: SensorConfig[],
+  parameterMappings: Map<string, string>,
+): SensorConfig[] {
+  return sensors.filter((sensor) => {
+    if (!sensor.enabled) {
+      return false;
+    }
+    const parametreId = parameterMappings.get(sensor.id);
+    return Boolean(parametreId && isValidParameterId(parametreId));
+  });
+}
+
+export function resetTransmissionTracking(): void {
+  // Réservé pour compatibilité hooks — plus de suivi par capteur.
 }
 
 export async function runTransmissionCycle(): Promise<BatchSendResult | null> {
@@ -68,10 +63,7 @@ export async function runTransmissionCycle(): Promise<BatchSendResult | null> {
   }
 
   const { sensors, parameterMappings } = useSensorStore.getState();
-  const now = new Date();
-  const sensorsToSend = sensors.filter((sensor) =>
-    shouldIncludeSensor(sensor, now, lastSentAtBySensorId.get(sensor.id)),
-  );
+  const sensorsToSend = getTransmittableSensors(sensors, parameterMappings);
 
   if (sensorsToSend.length === 0) {
     return null;
@@ -84,11 +76,7 @@ export async function runTransmissionCycle(): Promise<BatchSendResult | null> {
   }> = [];
 
   for (const sensor of sensorsToSend) {
-    const parametreId = parameterMappings.get(sensor.id);
-    if (!parametreId || !isValidParameterId(parametreId)) {
-      continue;
-    }
-
+    const parametreId = parameterMappings.get(sensor.id)!;
     const value = await readSensor(sensor);
     if (!value) {
       continue;
@@ -125,13 +113,6 @@ export async function runTransmissionCycle(): Promise<BatchSendResult | null> {
   }
 
   const result = await geofenceApi.sendBatch(sendingLink, payload);
-  const sentAt = new Date();
-
-  if (result.sentSensorIds.length > 0) {
-    measureInputs
-      .filter(({ sensor }) => result.sentSensorIds.includes(sensor.id))
-      .forEach(({ sensor }) => markSensorSent(sensor.id, sentAt));
-  }
 
   if (result.success) {
     useAppStore.getState().recordSuccess();
@@ -148,7 +129,7 @@ export async function runTransmissionCycle(): Promise<BatchSendResult | null> {
 }
 
 export const transmissionService = {
-  getMinimumActiveFrequency,
+  getTransmittableSensors,
   resetTransmissionTracking,
   runTransmissionCycle,
 };

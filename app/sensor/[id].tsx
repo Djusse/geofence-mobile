@@ -7,7 +7,9 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { SensorIcon } from '@/components/ui/AppIcon';
 import { SENSOR_TYPE_LABELS } from '@/constants/sensors';
+import { getFrequencyLabel } from '@/constants/frequencies';
 import { borderRadius, colors, spacing, typography } from '@/constants/theme';
+import { useAppStore } from '@/store/appStore';
 import { useSensorStore } from '@/store/sensorStore';
 import { formatRelativeTime, formatSensorValue } from '@/utils/formatters';
 
@@ -49,6 +51,7 @@ export default function SensorDetailScreen() {
   const values = useSensorStore((state) => state.values);
   const sparklineData = useSensorStore((state) => state.sparklineData);
   const parameterMappings = useSensorStore((state) => state.parameterMappings);
+  const transmissionIntervalSeconds = useAppStore((state) => state.transmissionIntervalSeconds);
 
   const sensor = sensors.find((item) => item.id === id);
 
@@ -67,7 +70,7 @@ export default function SensorDetailScreen() {
   const sparkline = sparklineData.get(sensor.id) ?? [];
   const parametreId = parameterMappings.get(sensor.id) ?? '—';
   const isSimulated = Boolean(sensor.isCustom) || Boolean(sensor.simulationConfig?.enabled);
-  const freshness = getFreshness(timestamp, sensor.frequencySeconds);
+  const freshness = getFreshness(timestamp, transmissionIntervalSeconds);
   const displayValue = value != null ? formatSensorValue(value, sensor.type, sensor.unit) : '—';
 
   return (
@@ -123,8 +126,8 @@ export default function SensorDetailScreen() {
       <Card padding="md" style={styles.section}>
         <Text style={styles.sectionTitle}>Configuration</Text>
         <View style={styles.configRow}>
-          <Text style={styles.configLabel}>Fréquence d'envoi</Text>
-          <Text style={styles.configValue}>{sensor.frequencySeconds}s</Text>
+          <Text style={styles.configLabel}>Intervalle appareil</Text>
+          <Text style={styles.configValue}>{getFrequencyLabel(transmissionIntervalSeconds)}</Text>
         </View>
         <View style={styles.configRow}>
           <Text style={styles.configLabel}>ID paramètre Geofence</Text>

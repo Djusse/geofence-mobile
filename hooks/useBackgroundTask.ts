@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Platform } from 'react-native';
 
+import { DEFAULT_TRANSMISSION_INTERVAL_SECONDS } from '@/constants/config';
 import {
   isBackgroundFetchAvailable,
   isBackgroundTaskRegistered,
@@ -8,7 +9,6 @@ import {
   shouldWarnIosBackgroundFrequency,
   unregisterBackgroundTask,
 } from '@/services/background/backgroundService';
-import { getMinimumActiveFrequency } from '@/services/transmission/transmissionService';
 import { useAppStore } from '@/store/appStore';
 import { useSensorStore } from '@/store/sensorStore';
 
@@ -46,20 +46,17 @@ export function useBackgroundTask() {
       return false;
     }
 
-    const minimumInterval = getMinimumActiveFrequency(sensors);
-    if (!minimumInterval) {
-      setLastError('Aucune fréquence de transmission configurée');
-      return false;
-    }
+    const intervalSeconds =
+      useAppStore.getState().transmissionIntervalSeconds ?? DEFAULT_TRANSMISSION_INTERVAL_SECONDS;
 
-    if (shouldWarnIosBackgroundFrequency(minimumInterval)) {
+    if (shouldWarnIosBackgroundFrequency(intervalSeconds)) {
       Alert.alert(
         'Fréquence élevée sur iOS',
         'Les fréquences inférieures à 15 minutes ne sont fiables qu\'au premier plan. La transmission en arrière-plan utilisera un intervalle minimum de 15 minutes.',
       );
     }
 
-    const registered = await registerBackgroundTask(minimumInterval);
+    const registered = await registerBackgroundTask(intervalSeconds);
     if (!registered) {
       const message =
         'Impossible d\'activer le mode arrière-plan. La transmission ne fonctionnera qu\'au premier plan.';

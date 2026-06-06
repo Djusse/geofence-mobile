@@ -31,11 +31,10 @@ export const MOCK_CONNECTIVITY_TEST =
 export const ALLOW_LOCAL_DEV_SENDING_LINK =
   process.env.EXPO_PUBLIC_ALLOW_LOCAL_DEV_LINK === 'true';
 
-/** Envoie plusieurs mesures via POST /v1/mesures/{id}/lot (1 requête HTTP). */
-export const USE_BATCH_INGESTION =
-  process.env.EXPO_PUBLIC_USE_BATCH_INGESTION === 'true';
+/** Intervalle par défaut entre deux envois groupés (tous paramètres actifs). */
+export const DEFAULT_TRANSMISSION_INTERVAL_SECONDS = 30;
 
-/** Nombre maximal de requêtes d'ingestion parallèles par cycle. */
+/** Nombre maximal de requêtes d'ingestion parallèles par cycle (legacy fan-out, désactivé). */
 export const INGESTION_CONCURRENCY = 3;
 
 export const SIMULATED_PARAMETER_ID_PREFIX = 'sim_';

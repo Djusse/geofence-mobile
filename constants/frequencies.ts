@@ -14,6 +14,11 @@ export const DEFAULT_FREQUENCIES: FrequencyOption[] = [
   { label: '30 minutes', value: 1800, usage: 'Surveillance légère' },
 ];
 
+/** Options pour l'intervalle d'envoi global de l'appareil (Réglages). */
+export const DEVICE_TRANSMISSION_FREQUENCIES = DEFAULT_FREQUENCIES.filter((option) =>
+  [5, 10, 30, 60, 300, 900].includes(option.value),
+);
+
 export function getFrequencyLabel(seconds: number): string {
   return DEFAULT_FREQUENCIES.find((option) => option.value === seconds)?.label ?? `${seconds}s`;
 }

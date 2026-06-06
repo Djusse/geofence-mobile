@@ -13,10 +13,12 @@ import {
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { SectionHeader } from '@/components/common/SectionHeader';
 import { MockModeBanner } from '@/components/common/MockModeBanner';
+import { FrequencyPicker } from '@/components/sensors/FrequencyPicker';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { APP_VERSION, LINK_REVEAL_DURATION_MS, MOCK_CONNECTIVITY_TEST } from '@/constants/config';
+import { DEVICE_TRANSMISSION_FREQUENCIES } from '@/constants/frequencies';
 import { colors, spacing, typography } from '@/constants/theme';
 import { usePermissionStatuses } from '@/hooks/usePermissionStatuses';
 import { usePermissions } from '@/hooks/usePermissions';
@@ -41,10 +43,14 @@ export default function SettingsScreen() {
   const sendingLink = useAppStore((state) => state.sendingLink);
   const autoRestart = useAppStore((state) => state.autoRestart);
   const notificationsEnabled = useAppStore((state) => state.notificationsEnabled);
+  const transmissionIntervalSeconds = useAppStore((state) => state.transmissionIntervalSeconds);
   const isTransmitting = useAppStore((state) => state.isTransmitting);
   const setSendingLink = useAppStore((state) => state.setSendingLink);
   const setAutoRestart = useAppStore((state) => state.setAutoRestart);
   const setNotificationsEnabled = useAppStore((state) => state.setNotificationsEnabled);
+  const setTransmissionIntervalSeconds = useAppStore(
+    (state) => state.setTransmissionIntervalSeconds,
+  );
   const stopTransmission = useAppStore((state) => state.stopTransmission);
   const resetApp = useAppStore((state) => state.resetApp);
 
@@ -235,6 +241,15 @@ export default function SettingsScreen() {
 
       <SectionHeader title="Comportement" />
       <View style={styles.section}>
+        <Text style={styles.intervalLabel}>Intervalle d&apos;envoi de l&apos;appareil</Text>
+        <Text style={styles.intervalHint}>
+          Tous les paramètres actifs sont envoyés ensemble à chaque intervalle (1 requête HTTP).
+        </Text>
+        <FrequencyPicker
+          value={transmissionIntervalSeconds}
+          onChange={(seconds) => void setTransmissionIntervalSeconds(seconds)}
+          options={DEVICE_TRANSMISSION_FREQUENCIES}
+        />
         <View style={styles.toggleRow}>
           <Text style={styles.toggleLabel}>Notifications d'erreurs</Text>
           <Switch
@@ -367,6 +382,18 @@ const styles = StyleSheet.create({
   toggleLabel: {
     fontSize: typography.fontSize.base,
     color: colors.ink,
+  },
+  intervalLabel: {
+    fontSize: typography.fontSize.base,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.ink,
+    marginBottom: spacing.xs,
+  },
+  intervalHint: {
+    fontSize: typography.fontSize.sm,
+    color: colors.inkMuted,
+    marginBottom: spacing.sm,
+    lineHeight: typography.fontSize.sm * typography.lineHeight.normal,
   },
   permissionRow: {
     flexDirection: 'row',

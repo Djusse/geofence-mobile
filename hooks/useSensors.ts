@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 
 import { readSensor } from '@/services/sensors/sensorService';
-import { getMinimumActiveFrequency } from '@/services/transmission/transmissionService';
 import { useAppStore } from '@/store/appStore';
 import { useSensorStore } from '@/store/sensorStore';
 
@@ -14,6 +13,7 @@ const GPS_SENSOR_IDS = new Set([
 
 export function useSensors() {
   const isTransmitting = useAppStore((state) => state.isTransmitting);
+  const transmissionIntervalSeconds = useAppStore((state) => state.transmissionIntervalSeconds);
   const sensors = useSensorStore((state) => state.sensors);
   const activeSensorIds = useSensorStore((state) => state.activeSensorIds);
   const sensorsRef = useRef(sensors);
@@ -29,12 +29,10 @@ export function useSensors() {
       return;
     }
 
-    const minimumIntervalMs =
-      (getMinimumActiveFrequency(sensorsRef.current) ?? 10) * 1000;
+    const intervalMs = transmissionIntervalSeconds * 1000;
 
     async function collectNonGpsSensors() {
       const currentSensors = sensorsRef.current.filter((sensor) => sensor.enabled);
-      const currentActiveIds = activeSensorIdsRef.current;
 
       for (const sensor of currentSensors) {
         if (GPS_SENSOR_IDS.has(sensor.id)) {
@@ -58,10 +56,10 @@ export function useSensors() {
     void collectNonGpsSensors();
     const intervalId = setInterval(() => {
       void collectNonGpsSensors();
-    }, minimumIntervalMs);
+    }, intervalMs);
 
     return () => clearInterval(intervalId);
-  }, [isTransmitting, activeSensorIds]);
+  }, [isTransmitting, activeSensorIds, transmissionIntervalSeconds]);
 }
 
 export default useSensors;
