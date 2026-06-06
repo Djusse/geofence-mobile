@@ -70,3 +70,11 @@ function buildPingUrl(origin: string, pathname: string, search: string): string 
 export function isCanonicalSendingLink(link: unknown): boolean {
   return parseSendingLink(link) !== null;
 }
+
+/** URL d'ingestion par lot : POST /v1/mesures/{objetId}/lot?apiKey= */
+export function buildLotIngestUrl(parsed: ParsedSendingLink): string {
+  const url = new URL(parsed.ingestUrl);
+  const basePath = url.pathname.replace(/\/$/, '');
+  url.pathname = `${basePath}/lot`;
+  return url.toString();
+}

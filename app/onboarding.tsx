@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { MockModeBanner } from '@/components/common/MockModeBanner';
 import { StepIndicator } from '@/components/common/StepIndicator';
 import { OnboardingIntro } from '@/components/onboarding/OnboardingIntro';
+import { QrLinkScannerModal } from '@/components/onboarding/QrLinkScannerModal';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -49,6 +50,7 @@ export default function OnboardingScreen() {
   const [testMessage, setTestMessage] = useState('');
   const [parameterIds, setParameterIds] = useState<Record<string, string>>({});
   const [isFinishing, setIsFinishing] = useState(false);
+  const [qrScannerVisible, setQrScannerVisible] = useState(false);
 
   const setSendingLink = useAppStore((state) => state.setSendingLink);
   const setConfigured = useAppStore((state) => state.setConfigured);
@@ -292,6 +294,24 @@ export default function OnboardingScreen() {
             <Button title="Coller" variant="secondary" onPress={() => void handlePaste()} style={styles.pasteButton} />
           </View>
 
+          {Platform.OS !== 'web' ? (
+            <Button
+              title="Scanner QR code"
+              variant="ghost"
+              onPress={() => setQrScannerVisible(true)}
+              style={styles.qrButton}
+            />
+          ) : null}
+
+          <QrLinkScannerModal
+            visible={qrScannerVisible}
+            onClose={() => setQrScannerVisible(false)}
+            onScan={(data) => {
+              handleLinkChange(data);
+              showToast('Lien scanné depuis le QR code', 'info');
+            }}
+          />
+
           {isLinkValid ? (
             <Badge
               label={MOCK_CONNECTIVITY_TEST ? 'Format URL valide' : 'Lien Geofence valide'}
@@ -400,6 +420,9 @@ const styles = StyleSheet.create({
   },
   pasteButton: {
     marginBottom: spacing.xs,
+  },
+  qrButton: {
+    marginTop: spacing.sm,
   },
   validationBadge: {
     marginTop: spacing.sm,

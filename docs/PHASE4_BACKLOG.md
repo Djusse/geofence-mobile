@@ -8,17 +8,34 @@
 |------|--------|
 | Persistance `wasTransmitting` + reprise avec `autoRestart` | ✅ |
 | Affichage `alertesDeclenchees` dans les logs de transmission | ✅ |
+| Endpoint batch `POST /v1/mesures/{id}/lot` | ✅ Backend |
+| Option mobile `EXPO_PUBLIC_USE_BATCH_INGESTION` | ✅ |
+| Scan QR code (onboarding) | ✅ `expo-camera` |
 
 ## Backlog
 
 | Item | Côté | Priorité | Notes |
 |------|------|----------|-------|
-| Endpoint batch `POST /v1/mesures/{id}/lot` | Backend | P2 | Si >10 mesures/cycle ou perf batterie insuffisante |
 | File d'attente locale + retry | Mobile | P2 | Hors scope PoC actuel |
-| Scan QR code (lien d'envoi) | Mobile | P3 | `expo-camera` / barcode |
 | Rate limiting par appareil | Backend | P3 | Protection abus clé API |
+| QR code sur écran Réglages | Mobile | P3 | Réutiliser `QrLinkScannerModal` |
 
-## Critères pour activer le batch backend
+## Batch ingestion
 
-- Mesures/cycle > 10 en conditions réelles, ou
-- Latence réseau mesurée > 2 s/cycle avec fan-out actuel (concurrence 3)
+**Backend** : `POST /v1/mesures/{objetId}/lot?apiKey=`  
+Body : `{ "mesures": [ { parametreId, valeur, timestamp?, metadonnees? }, ... ] }`  
+Response : `{ accepte, alertesDeclenchees, echecs: [{ parametreId, message }] }`  
+Max 50 mesures par lot.
+
+**Mobile** : activer dans `.env` :
+
+```bash
+EXPO_PUBLIC_USE_BATCH_INGESTION=true
+```
+
+Par défaut le fan-out (1 POST/mesure) reste actif.
+
+## Scan QR
+
+Bouton « Scanner QR code » sur l’étape lien d’envoi (iOS/Android).  
+Nécessite la permission caméra (`NSCameraUsageDescription` / `CAMERA`).

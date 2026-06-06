@@ -13,6 +13,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     supportsTablet: false,
     bundleIdentifier: 'com.geofence.mobile',
     infoPlist: {
+      NSCameraUsageDescription:
+        'Geofence Mobile utilise la caméra pour scanner le QR code du lien d\'envoi.',
       NSLocationWhenInUseUsageDescription:
         'Geofence Mobile utilise votre position pour l\'envoyer à l\'API Geofence.',
       NSLocationAlwaysAndWhenInUseUsageDescription:
@@ -34,6 +36,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'ACCESS_FINE_LOCATION',
       'ACCESS_COARSE_LOCATION',
       'ACCESS_BACKGROUND_LOCATION',
+      'CAMERA',
       'INTERNET',
       'ACCESS_NETWORK_STATE',
       'BODY_SENSORS',
@@ -51,6 +54,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: [
     'expo-router',
     'expo-secure-store',
+    [
+      'expo-camera',
+      {
+        cameraPermission:
+          'Geofence Mobile utilise la caméra pour scanner le QR code du lien d\'envoi.',
+      },
+    ],
     [
       'expo-location',
       {

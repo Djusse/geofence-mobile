@@ -5,10 +5,17 @@ import {
   APP_VERSION,
   INGESTION_CONCURRENCY,
   MOCK_CONNECTIVITY_TEST,
+  USE_BATCH_INGESTION,
 } from '@/constants/config';
-import type { GeofenceBatchRequest, ReponseIngestionMesureV1, RequeteIngestionMesureV1 } from '@/types/api.types';
+import type {
+  GeofenceBatchRequest,
+  ReponseIngestionLotV1,
+  ReponseIngestionMesureV1,
+  RequeteIngestionMesureV1,
+} from '@/types/api.types';
 import type { BatchSendResult, SendResult } from '@/types/common.types';
 import {
+  buildLotIngestUrl,
   CANONICAL_LINK_HINT,
   parseSendingLink,
   type ParsedSendingLink,
@@ -156,6 +163,62 @@ export async function sendMeasure(
   return postToGeofence(parsedLink.ingestUrl, request);
 }
 
+async function sendBatchViaLot(
+  parsedLink: ParsedSendingLink,
+  payload: GeofenceBatchRequest,
+  requests: RequeteIngestionMesureV1[],
+  startedAt: number,
+): Promise<BatchSendResult> {
+  const measureCount = payload.mesures.length;
+  const lotUrl = buildLotIngestUrl(parsedLink);
+
+  try {
+    const response = await apiClient.post<ReponseIngestionLotV1>(lotUrl, { mesures: requests });
+    const body = response.data;
+    const failedParamIds = new Set(body.echecs?.map((echec) => echec.parametreId) ?? []);
+    const sentSensorIds = payload.mesures
+      .filter((measure) => !failedParamIds.has(measure.parametreId))
+      .map((measure) => measure.capteurId);
+    const successCount = body.accepte ?? sentSensorIds.length;
+    const duration = Date.now() - startedAt;
+    const alertesDeclenchees =
+      body.alertesDeclenchees > 0 ? body.alertesDeclenchees : undefined;
+
+    if (successCount === measureCount) {
+      return {
+        success: true,
+        httpCode: response.status,
+        duration,
+        measureCount,
+        successCount,
+        sentSensorIds,
+        alertesDeclenchees,
+      };
+    }
+
+    const firstFailure = body.echecs?.[0]?.message;
+    return {
+      success: false,
+      httpCode: response.status,
+      duration,
+      error: firstFailure ?? 'Échec partiel ou total de l\'envoi',
+      category: 'api_error',
+      measureCount,
+      successCount,
+      sentSensorIds,
+      alertesDeclenchees,
+    };
+  } catch (error) {
+    const mapped = mapAxiosError(error, startedAt);
+    return {
+      ...mapped,
+      measureCount,
+      successCount: 0,
+      sentSensorIds: [],
+    };
+  }
+}
+
 export async function sendBatch(
   link: string,
   payload: GeofenceBatchRequest,
@@ -189,6 +252,11 @@ export async function sendBatch(
   }
 
   const requests = buildIngestionRequests(payload);
+
+  if (USE_BATCH_INGESTION && measureCount > 1) {
+    return sendBatchViaLot(parsedLink, payload, requests, startedAt);
+  }
+
   const results = await mapWithConcurrency(
     payload.mesures.map((measure, index) => ({
       measure,

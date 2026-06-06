@@ -1,4 +1,5 @@
 import {
+  buildLotIngestUrl,
   CANONICAL_LINK_HINT,
   isCanonicalSendingLink,
   parseSendingLink,
@@ -18,6 +19,9 @@ describe('sendingLinkParser', () => {
     expect(parsed?.ingestUrl).toBe(link);
     expect(parsed?.pingUrl).toBe(
       `https://api.geofence.local/v1/mesures/${OBJECT_ID}/ping?apiKey=${API_KEY}`,
+    );
+    expect(buildLotIngestUrl(parsed!)).toBe(
+      `https://api.geofence.local/v1/mesures/${OBJECT_ID}/lot?apiKey=${API_KEY}`,
     );
   });
 
