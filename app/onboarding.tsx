@@ -27,7 +27,8 @@ import { useAppStore } from '@/store/appStore';
 import { useSensorStore } from '@/store/sensorStore';
 import { showToast } from '@/store/toastStore';
 import { haptics } from '@/utils/haptics';
-import { validateSendingLink } from '@/utils/validators';
+import { CANONICAL_LINK_HINT, isCanonicalSendingLink } from '@/utils/sendingLinkParser';
+import { validateParameterUuid, validateSendingLink } from '@/utils/validators';
 
 type OnboardingStep = 'intro' | 'link' | 'parameters';
 
@@ -55,7 +56,9 @@ export default function OnboardingScreen() {
   const { requestNotificationPermission } = usePermissions();
 
   const sensors = useMemo(() => createDefaultSensors(), []);
-  const isLinkValid = validateSendingLink(link);
+  const isLinkValid = MOCK_CONNECTIVITY_TEST
+    ? validateSendingLink(link)
+    : isCanonicalSendingLink(link);
   const canStart = isLinkValid && testSuccess === true;
 
   const validateLink = useCallback((value: string) => {
@@ -63,7 +66,16 @@ export default function OnboardingScreen() {
       setLinkError(undefined);
       return;
     }
-    setLinkError(validateSendingLink(value) ? undefined : 'URL HTTPS invalide');
+    const valid = MOCK_CONNECTIVITY_TEST
+      ? validateSendingLink(value)
+      : isCanonicalSendingLink(value);
+    setLinkError(
+      valid
+        ? undefined
+        : MOCK_CONNECTIVITY_TEST
+          ? 'URL HTTPS invalide'
+          : `Format attendu : ${CANONICAL_LINK_HINT}`,
+    );
   }, []);
 
   const handleLinkChange = (value: string) => {
@@ -121,6 +133,21 @@ export default function OnboardingScreen() {
   const finishOnboarding = async (skipParameterMapping = false) => {
     if (isFinishing) {
       return;
+    }
+
+    if (!skipParameterMapping && !MOCK_CONNECTIVITY_TEST) {
+      const invalidSensor = sensors.find((sensor) => {
+        const customId = parameterIds[sensor.id]?.trim();
+        return customId !== undefined && customId !== '' && !validateParameterUuid(customId);
+      });
+      if (invalidSensor) {
+        showToast(
+          `UUID invalide pour « ${invalidSensor.name} » — copiez l'identifiant depuis la plateforme web.`,
+          'error',
+        );
+        haptics.error();
+        return;
+      }
     }
 
     setIsFinishing(true);
@@ -266,7 +293,11 @@ export default function OnboardingScreen() {
           </View>
 
           {isLinkValid ? (
-            <Badge label="Format URL valide" variant="success" style={styles.validationBadge} />
+            <Badge
+              label={MOCK_CONNECTIVITY_TEST ? 'Format URL valide' : 'Lien Geofence valide'}
+              variant="success"
+              style={styles.validationBadge}
+            />
           ) : null}
 
           <Button

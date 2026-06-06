@@ -33,6 +33,7 @@ import {
   PERMISSION_LABELS,
 } from '@/utils/permissionChecks';
 import { ALL_SENSOR_PERMISSIONS } from '@/utils/permissions';
+import { CANONICAL_LINK_HINT, isCanonicalSendingLink } from '@/utils/sendingLinkParser';
 import { validateSendingLink } from '@/utils/validators';
 import { haptics } from '@/utils/haptics';
 
@@ -84,9 +85,18 @@ export default function SettingsScreen() {
     }, LINK_REVEAL_DURATION_MS);
   };
 
+  const isEditedLinkValid = MOCK_CONNECTIVITY_TEST
+    ? validateSendingLink(editedLink)
+    : isCanonicalSendingLink(editedLink);
+
   const handleSaveLink = async () => {
-    if (!validateSendingLink(editedLink)) {
-      Alert.alert('Lien invalide', 'Le format HTTPS du lien d\'envoi est incorrect.');
+    if (!isEditedLinkValid) {
+      Alert.alert(
+        'Lien invalide',
+        MOCK_CONNECTIVITY_TEST
+          ? 'Le format HTTPS du lien d\'envoi est incorrect.'
+          : `Format attendu :\n${CANONICAL_LINK_HINT}`,
+      );
       return;
     }
 
@@ -116,7 +126,12 @@ export default function SettingsScreen() {
 
   const handleTestLink = async () => {
     const linkToTest = isEditingLink ? editedLink : sendingLink;
-    if (!linkToTest || !validateSendingLink(linkToTest)) {
+    const linkValid = linkToTest
+      ? MOCK_CONNECTIVITY_TEST
+        ? validateSendingLink(linkToTest)
+        : isCanonicalSendingLink(linkToTest)
+      : false;
+    if (!linkToTest || !linkValid) {
       return;
     }
 
