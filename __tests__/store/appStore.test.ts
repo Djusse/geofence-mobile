@@ -28,11 +28,13 @@ describe('appStore - consecutive error counter', () => {
     expect(useAppStore.getState().consecutiveErrors).toBe(1);
   });
 
-  it('tracks transmission state', () => {
+  it('tracks transmission state and wasTransmitting flag', () => {
     useAppStore.getState().startTransmission();
     expect(useAppStore.getState().isTransmitting).toBe(true);
+    expect(useAppStore.getState().wasTransmitting).toBe(true);
     useAppStore.getState().stopTransmission();
     expect(useAppStore.getState().isTransmitting).toBe(false);
+    expect(useAppStore.getState().wasTransmitting).toBe(false);
   });
 
   it('increments totalSent on success', () => {

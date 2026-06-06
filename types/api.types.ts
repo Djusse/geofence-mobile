@@ -36,3 +36,9 @@ export interface RequeteIngestionMesureV1 {
   timestamp?: string;
   metadonnees?: Record<string, unknown>;
 }
+
+export interface ReponseIngestionMesureV1 {
+  accepte: boolean;
+  mesureId?: string;
+  alertesDeclenchees?: number;
+}

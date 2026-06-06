@@ -42,6 +42,7 @@ import { getTransmissionStatus } from '@/utils/transmissionStatus';
 
 export default function DashboardScreen() {
   const isTransmitting = useAppStore((state) => state.isTransmitting);
+  const wasTransmitting = useAppStore((state) => state.wasTransmitting);
   const autoRestart = useAppStore((state) => state.autoRestart);
   const isConfigured = useAppStore((state) => state.isConfigured);
   const networkStatus = useAppStore((state) => state.networkStatus);
@@ -87,6 +88,7 @@ export default function DashboardScreen() {
   useEffect(() => {
     if (
       !autoRestart ||
+      !wasTransmitting ||
       !isConfigured ||
       isTransmitting ||
       !networkStatus.connected ||
@@ -95,7 +97,15 @@ export default function DashboardScreen() {
       return;
     }
     void start();
-  }, [autoRestart, isConfigured, isTransmitting, networkStatus.connected, activeSensorIds.length, start]);
+  }, [
+    autoRestart,
+    wasTransmitting,
+    isConfigured,
+    isTransmitting,
+    networkStatus.connected,
+    activeSensorIds.length,
+    start,
+  ]);
 
   const transmissionStatus = getTransmissionStatus({ isTransmitting, consecutiveErrors });
   const activeSensors = sensors.filter((sensor) => sensor.enabled);

@@ -26,6 +26,8 @@ export interface SendResult {
   category?: SendErrorCategory;
   /** Arrêt de transmission recommandé (401/403). */
   fatal?: boolean;
+  /** Alertes déclenchées côté backend pour cette mesure. */
+  alertesDeclenchees?: number;
 }
 
 export interface BatchSendResult extends SendResult {

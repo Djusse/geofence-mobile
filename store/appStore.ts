@@ -14,6 +14,8 @@ interface AppStoreState {
   sendingLink: string | null;
   isConfigured: boolean;
   isTransmitting: boolean;
+  /** Dernière session : l'utilisateur avait la transmission active (persisté). */
+  wasTransmitting: boolean;
   autoRestart: boolean;
   notificationsEnabled: boolean;
   lastSuccessAt: Date | null;
@@ -52,6 +54,7 @@ const INITIAL_STATE: Omit<
   sendingLink: null,
   isConfigured: false,
   isTransmitting: false,
+  wasTransmitting: false,
   autoRestart: false,
   notificationsEnabled: true,
   lastSuccessAt: null,
@@ -66,11 +69,13 @@ async function persistPreferences(state: {
   isConfigured: boolean;
   autoRestart: boolean;
   notificationsEnabled: boolean;
+  wasTransmitting: boolean;
 }): Promise<void> {
   await storageService.saveAppPreferences({
     isConfigured: state.isConfigured,
     autoRestart: state.autoRestart,
     notificationsEnabled: state.notificationsEnabled,
+    wasTransmitting: state.wasTransmitting,
   });
 }
 
@@ -84,13 +89,31 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
 
   setConfigured: async (isConfigured) => {
     set({ isConfigured });
-    const { autoRestart, notificationsEnabled } = get();
-    await persistPreferences({ isConfigured, autoRestart, notificationsEnabled });
+    const { autoRestart, notificationsEnabled, wasTransmitting } = get();
+    await persistPreferences({ isConfigured, autoRestart, notificationsEnabled, wasTransmitting });
   },
 
-  startTransmission: () => set({ isTransmitting: true }),
+  startTransmission: () => {
+    set({ isTransmitting: true, wasTransmitting: true });
+    const { isConfigured, autoRestart, notificationsEnabled } = get();
+    void persistPreferences({
+      isConfigured,
+      autoRestart,
+      notificationsEnabled,
+      wasTransmitting: true,
+    });
+  },
 
-  stopTransmission: () => set({ isTransmitting: false }),
+  stopTransmission: () => {
+    set({ isTransmitting: false, wasTransmitting: false });
+    const { isConfigured, autoRestart, notificationsEnabled } = get();
+    void persistPreferences({
+      isConfigured,
+      autoRestart,
+      notificationsEnabled,
+      wasTransmitting: false,
+    });
+  },
 
   recordSuccess: () =>
     set((state) => ({
@@ -127,14 +150,14 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
 
   setAutoRestart: async (autoRestart) => {
     set({ autoRestart });
-    const { isConfigured, notificationsEnabled } = get();
-    await persistPreferences({ isConfigured, autoRestart, notificationsEnabled });
+    const { isConfigured, notificationsEnabled, wasTransmitting } = get();
+    await persistPreferences({ isConfigured, autoRestart, notificationsEnabled, wasTransmitting });
   },
 
   setNotificationsEnabled: async (notificationsEnabled) => {
     set({ notificationsEnabled });
-    const { isConfigured, autoRestart } = get();
-    await persistPreferences({ isConfigured, autoRestart, notificationsEnabled });
+    const { isConfigured, autoRestart, wasTransmitting } = get();
+    await persistPreferences({ isConfigured, autoRestart, notificationsEnabled, wasTransmitting });
   },
 
   hydrateFromStorage: async () => {
@@ -148,6 +171,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       isConfigured: preferences?.isConfigured ?? Boolean(link),
       autoRestart: preferences?.autoRestart ?? false,
       notificationsEnabled: preferences?.notificationsEnabled ?? true,
+      wasTransmitting: preferences?.wasTransmitting ?? false,
     });
   },
 

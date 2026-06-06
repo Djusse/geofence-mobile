@@ -82,6 +82,41 @@ describe('geofence API', () => {
     expect(result.sentSensorIds).toEqual(['batterie', 'gps_position']);
   });
 
+  it('sendBatch aggregates alertesDeclenchees from responses', async () => {
+    mockedPost
+      .mockResolvedValueOnce({
+        status: 200,
+        data: { accepte: true, alertesDeclenchees: 1 },
+      })
+      .mockResolvedValueOnce({
+        status: 200,
+        data: { accepte: true, alertesDeclenchees: 0 },
+      });
+
+    const payload: GeofenceBatchRequest = {
+      timestamp: '2026-06-03T12:00:00.000Z',
+      appareil: { plateforme: 'android', version: '1.0.0' },
+      mesures: [
+        {
+          parametreId: '550e8400-e29b-41d4-a716-446655440001',
+          capteurId: 'batterie',
+          valeur: 80,
+          timestampCapture: '2026-06-03T12:00:00.000Z',
+        },
+        {
+          parametreId: '550e8400-e29b-41d4-a716-446655440002',
+          capteurId: 'gps_position',
+          valeur: 42,
+          timestampCapture: '2026-06-03T12:00:00.000Z',
+        },
+      ],
+    };
+
+    const result = await sendBatch(LINK, payload);
+
+    expect(result.alertesDeclenchees).toBe(1);
+  });
+
   it('sendBatch marks fatal on HTTP 401', async () => {
     const error = new axios.AxiosError('Unauthorized');
     error.response = {

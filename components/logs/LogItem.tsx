@@ -91,7 +91,11 @@ export function LogItem({ log, expanded: expandedProp, onToggle, onDelete }: Log
             <Text style={styles.timestamp}>{formatLogTimestamp(log.timestamp)}</Text>
             <Text style={styles.summary}>
               {log.status === 'success'
-                ? `${log.measureCount} mesure${log.measureCount > 1 ? 's' : ''}`
+                ? `${log.measureCount} mesure${log.measureCount > 1 ? 's' : ''}${
+                    log.alertesDeclenchees
+                      ? ` · ${log.alertesDeclenchees} alerte${log.alertesDeclenchees > 1 ? 's' : ''}`
+                      : ''
+                  }`
                 : 'Échec d\'envoi'}
             </Text>
           </View>

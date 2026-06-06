@@ -45,6 +45,7 @@ function createLogEntry(
     measureCount: result.measureCount,
     duration: result.duration,
     errorMessage: result.error,
+    alertesDeclenchees: result.alertesDeclenchees,
     payload,
   };
 }

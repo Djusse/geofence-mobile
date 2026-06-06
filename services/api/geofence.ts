@@ -6,7 +6,7 @@ import {
   INGESTION_CONCURRENCY,
   MOCK_CONNECTIVITY_TEST,
 } from '@/constants/config';
-import type { GeofenceBatchRequest, RequeteIngestionMesureV1 } from '@/types/api.types';
+import type { GeofenceBatchRequest, ReponseIngestionMesureV1, RequeteIngestionMesureV1 } from '@/types/api.types';
 import type { BatchSendResult, SendResult } from '@/types/common.types';
 import {
   CANONICAL_LINK_HINT,
@@ -88,6 +88,17 @@ async function getFromGeofence(url: string): Promise<SendResult> {
   }
 }
 
+function parseIngestionResponse(data: unknown): Pick<SendResult, 'alertesDeclenchees'> {
+  if (!data || typeof data !== 'object') {
+    return {};
+  }
+  const response = data as ReponseIngestionMesureV1;
+  if (typeof response.alertesDeclenchees === 'number' && response.alertesDeclenchees >= 0) {
+    return { alertesDeclenchees: response.alertesDeclenchees };
+  }
+  return {};
+}
+
 async function postToGeofence(url: string, payload: RequeteIngestionMesureV1): Promise<SendResult> {
   const startedAt = Date.now();
   try {
@@ -96,6 +107,7 @@ async function postToGeofence(url: string, payload: RequeteIngestionMesureV1): P
       success: true,
       httpCode: response.status,
       duration: Date.now() - startedAt,
+      ...parseIngestionResponse(response.data),
     };
   } catch (error) {
     return mapAxiosError(error, startedAt);
@@ -189,10 +201,12 @@ export async function sendBatch(
   const sentSensorIds: string[] = [];
   let fatalResult: SendResult | null = null;
   let firstError: SendResult | null = null;
+  let totalAlertesDeclenchees = 0;
 
   results.forEach((result, index) => {
     if (result.success) {
       sentSensorIds.push(payload.mesures[index].capteurId);
+      totalAlertesDeclenchees += result.alertesDeclenchees ?? 0;
       return;
     }
     if (!firstError) {
@@ -215,6 +229,7 @@ export async function sendBatch(
       measureCount,
       successCount,
       sentSensorIds,
+      alertesDeclenchees: totalAlertesDeclenchees > 0 ? totalAlertesDeclenchees : undefined,
     };
   }
 
@@ -228,6 +243,7 @@ export async function sendBatch(
     measureCount,
     successCount,
     sentSensorIds,
+    alertesDeclenchees: totalAlertesDeclenchees > 0 ? totalAlertesDeclenchees : undefined,
   };
 }
 
