@@ -8,12 +8,31 @@ Ce guide complète l’alignement des phases 1–2 (ping `/v1`, URL canonique, f
 - Frontend web (optionnel, pour copier l’URL depuis la page Appareil)
 - App mobile Expo (`npx expo start` dans `geofence-mobile/`)
 - **Sans mock** : ne pas définir `EXPO_PUBLIC_MOCK_CONNECTIVITY=true`
+- **Test local Docker** : copier `.env.example` → `.env` et activer `EXPO_PUBLIC_ALLOW_LOCAL_DEV_LINK=true` (autorise `http://localhost` et `http://10.0.2.2`)
 
 ## 1. Validation automatisée (backend seul)
 
+Attendre l’API puis lancer le scénario complet :
+
 ```bash
 cd geofence-api
+bash tests/endpoints/run_mobile_e2e.sh http://localhost:8080
+```
+
+Ou manuellement :
+
+```bash
+cd geofence-api
+bash tests/endpoints/wait_for_api.sh http://localhost:8080
 bash tests/endpoints/test_v1_device_ingestion_e2e.sh http://localhost:8080
+```
+
+Simulation du cycle mobile **sans Expo** (depuis `geofence-mobile/`) :
+
+```bash
+bash scripts/simulate-transmission.sh \
+  "http://localhost:8080/v1/mesures/{objetId}?apiKey=dev_..." \
+  "{uuidNumerique}" "{uuidGeo}"
 ```
 
 Le script :
@@ -38,7 +57,9 @@ Le script :
 
 ### Étape B — Configurer l’app mobile
 
-- [ ] Onboarding → coller le lien HTTPS complet
+- [ ] Copier `.env.example` → `.env` et définir `EXPO_PUBLIC_ALLOW_LOCAL_DEV_LINK=true` (tests locaux)
+- [ ] Relancer Expo après modification du `.env`
+- [ ] Onboarding → coller le lien HTTPS complet (prod) ou `http://10.0.2.2:8080/...` (émulateur Android)
 - [ ] **Tester la connexion** → doit afficher « Connexion réussie »
 - [ ] Mapper chaque capteur actif vers l’UUID du paramètre correspondant
 - [ ] Activer les capteurs souhaités (GPS, batterie, etc.)

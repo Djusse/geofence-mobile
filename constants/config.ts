@@ -24,6 +24,13 @@ export const SIMULATION_FLAG_KEY = 'simulated' as const;
 export const MOCK_CONNECTIVITY_TEST =
   process.env.EXPO_PUBLIC_MOCK_CONNECTIVITY === 'true';
 
+/**
+ * Autorise http://localhost, 127.0.0.1 et 10.0.2.2 (émulateur Android) pour les tests E2E locaux.
+ * À activer uniquement en développement : EXPO_PUBLIC_ALLOW_LOCAL_DEV_LINK=true
+ */
+export const ALLOW_LOCAL_DEV_SENDING_LINK =
+  process.env.EXPO_PUBLIC_ALLOW_LOCAL_DEV_LINK === 'true';
+
 /** Nombre maximal de requêtes d'ingestion parallèles par cycle. */
 export const INGESTION_CONCURRENCY = 3;
 

@@ -1,4 +1,10 @@
+import { ALLOW_LOCAL_DEV_SENDING_LINK } from '@/constants/config';
+
 const HTTPS_PROTOCOL = 'https:';
+const HTTP_PROTOCOL = 'http:';
+
+/** Hôtes autorisés en http:// lorsque EXPO_PUBLIC_ALLOW_LOCAL_DEV_LINK=true */
+const LOCAL_DEV_HOSTS = new Set(['localhost', '127.0.0.1', '10.0.2.2']);
 
 export const LATITUDE_BOUNDS = { min: -90, max: 90 } as const;
 export const LONGITUDE_BOUNDS = { min: -180, max: 180 } as const;
@@ -31,10 +37,21 @@ export function validateSendingLink(url: unknown): boolean {
 
   try {
     const parsed = new URL(trimmed);
-    if (parsed.protocol !== HTTPS_PROTOCOL) {
+    const isLocalDevHost =
+      ALLOW_LOCAL_DEV_SENDING_LINK && LOCAL_DEV_HOSTS.has(parsed.hostname);
+
+    if (parsed.protocol === HTTPS_PROTOCOL) {
+      // production / staging
+    } else if (isLocalDevHost && parsed.protocol === HTTP_PROTOCOL) {
+      // dev E2E against local Docker API
+    } else {
       return false;
     }
-    if (!parsed.hostname || !parsed.hostname.includes('.')) {
+
+    if (!parsed.hostname) {
+      return false;
+    }
+    if (!isLocalDevHost && !parsed.hostname.includes('.')) {
       return false;
     }
     return parsed.pathname.length > 1 || parsed.search.length > 0;
