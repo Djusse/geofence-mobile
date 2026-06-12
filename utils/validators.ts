@@ -28,6 +28,11 @@ export function toFiniteNumber(value: unknown): number | null {
   return null;
 }
 
+function isPrivateIp(hostname: string): boolean {
+  if (LOCAL_DEV_HOSTS.has(hostname)) return true;
+  return /^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[0-1])\.)/.test(hostname);
+}
+
 export function validateSendingLink(url: unknown): boolean {
   if (!isNonEmptyString(url)) {
     return false;
@@ -38,7 +43,7 @@ export function validateSendingLink(url: unknown): boolean {
   try {
     const parsed = new URL(trimmed);
     const isLocalDevHost =
-      ALLOW_LOCAL_DEV_SENDING_LINK && LOCAL_DEV_HOSTS.has(parsed.hostname);
+      ALLOW_LOCAL_DEV_SENDING_LINK && isPrivateIp(parsed.hostname);
 
     if (parsed.protocol === HTTPS_PROTOCOL) {
       // production / staging

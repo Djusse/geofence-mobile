@@ -45,6 +45,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'POST_NOTIFICATIONS',
     ],
     predictiveBackGestureEnabled: false,
+    usesCleartextTraffic: true,
   },
   web: {
     bundler: 'metro',
