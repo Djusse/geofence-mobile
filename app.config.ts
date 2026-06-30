@@ -54,6 +54,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   plugins: [
     'expo-router',
+    [
+      'expo-build-properties',
+      {
+        android: {
+          gradleWrapperVersion: '8.10.2',
+        },
+      },
+    ],
     'expo-secure-store',
     [
       'expo-camera',
@@ -96,4 +104,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   experiments: {
     typedRoutes: true,
   },
+  extra: {
+    eas: {
+      projectId: "03a0fbfb-a4fa-42ba-84c5-c2649bbbbc47"
+    }
+  }
 });
