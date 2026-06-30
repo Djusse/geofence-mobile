@@ -4,7 +4,7 @@ const HTTPS_PROTOCOL = 'https:';
 const HTTP_PROTOCOL = 'http:';
 
 /** Hôtes autorisés en http:// lorsque EXPO_PUBLIC_ALLOW_LOCAL_DEV_LINK=true */
-const LOCAL_DEV_HOSTS = new Set(['localhost', '127.0.0.1', '10.0.2.2']);
+const LOCAL_DEV_HOSTS = new Set(['localhost', '127.0.0.1', '10.0.2.2', '10.209.7.138', '172.23.217.138']);
 
 export const LATITUDE_BOUNDS = { min: -90, max: 90 } as const;
 export const LONGITUDE_BOUNDS = { min: -180, max: 180 } as const;

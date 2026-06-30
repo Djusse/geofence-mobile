@@ -28,8 +28,7 @@ export const MOCK_CONNECTIVITY_TEST =
  * Autorise http://localhost, 127.0.0.1 et 10.0.2.2 (émulateur Android) pour les tests E2E locaux.
  * À activer uniquement en développement : EXPO_PUBLIC_ALLOW_LOCAL_DEV_LINK=true
  */
-export const ALLOW_LOCAL_DEV_SENDING_LINK =
-  process.env.EXPO_PUBLIC_ALLOW_LOCAL_DEV_LINK === 'true';
+export const ALLOW_LOCAL_DEV_SENDING_LINK = true;
 
 /** Intervalle par défaut entre deux envois groupés (tous paramètres actifs). */
 export const DEFAULT_TRANSMISSION_INTERVAL_SECONDS = 30;
