@@ -3,6 +3,7 @@ import { router, type Href } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
+  Platform,
   ScrollView,
   StyleSheet,
   Switch,
@@ -13,6 +14,7 @@ import {
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { SectionHeader } from '@/components/common/SectionHeader';
 import { MockModeBanner } from '@/components/common/MockModeBanner';
+import { QrLinkScannerModal } from '@/components/onboarding/QrLinkScannerModal';
 import { FrequencyPicker } from '@/components/sensors/FrequencyPicker';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -23,6 +25,11 @@ import { colors, spacing, typography } from '@/constants/theme';
 import { usePermissionStatuses } from '@/hooks/usePermissionStatuses';
 import { usePermissions } from '@/hooks/usePermissions';
 import { geofenceApi } from '@/services/api/geofence';
+import { applyMobileQrConfig } from '@/services/config/applyMobileQrConfig';
+import {
+  buildConnectivityMessage,
+  buildQrImportSummaryMessage,
+} from '@/services/config/qrImportMessages';
 import { storageService } from '@/services/storage/storageService';
 import { useAppStore } from '@/store/appStore';
 import { resetLogStore } from '@/store/logStore';
@@ -64,6 +71,8 @@ export default function SettingsScreen() {
   const [testResult, setTestResult] = useState<'success' | 'error' | null>(null);
   const [resetVisible, setResetVisible] = useState(false);
   const [resetWord] = useState(() => generateRandomWord());
+  const [qrScannerVisible, setQrScannerVisible] = useState(false);
+  const [isApplyingQr, setIsApplyingQr] = useState(false);
 
   const revealTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -166,6 +175,49 @@ export default function SettingsScreen() {
     router.replace('/onboarding' as Href);
   };
 
+  const handleQrScan = async (raw: string) => {
+    setIsApplyingQr(true);
+    setQrScannerVisible(false);
+
+    try {
+      const result = await applyMobileQrConfig(raw.trim());
+      if (!result.success) {
+        showToast(result.error ?? 'QR non reconnu', 'error');
+        haptics.error();
+        return;
+      }
+
+      if (result.parsed.kind === 'config') {
+        showToast(buildQrImportSummaryMessage(result), 'success');
+        if (result.permissionBlockedSensorIds.length > 0) {
+          showToast(
+            'UUID configurés ; activez les capteurs après avoir accordé les permissions',
+            'info',
+          );
+        }
+      } else {
+        showToast('Lien mis à jour depuis le QR code', 'info');
+      }
+
+      if (result.connectivityTest) {
+        const message = buildConnectivityMessage(
+          result.connectivityTest.success,
+          result.connectivityTest.error,
+          result.connectivityTest.httpCode,
+        );
+        setTestResult(result.connectivityTest.success ? 'success' : 'error');
+        showToast(message, result.connectivityTest.success ? 'success' : 'error');
+        if (result.connectivityTest.success) {
+          haptics.success();
+        } else {
+          haptics.error();
+        }
+      }
+    } finally {
+      setIsApplyingQr(false);
+    }
+  };
+
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <MockModeBanner />
@@ -194,6 +246,16 @@ export default function SettingsScreen() {
               loading={isTesting}
               onPress={() => void handleTestLink()}
             />
+            {Platform.OS !== 'web' ? (
+              <Button
+                title="Scanner QR configuration"
+                variant="secondary"
+                loading={isApplyingQr}
+                disabled={isApplyingQr}
+                onPress={() => setQrScannerVisible(true)}
+                style={styles.qrButton}
+              />
+            ) : null}
           </>
         ) : (
           <>
@@ -238,6 +300,14 @@ export default function SettingsScreen() {
           />
         ) : null}
       </View>
+
+      <QrLinkScannerModal
+        visible={qrScannerVisible}
+        onClose={() => setQrScannerVisible(false)}
+        onScan={(data) => {
+          void handleQrScan(data);
+        }}
+      />
 
       <SectionHeader title="Comportement" />
       <View style={styles.section}>
@@ -371,6 +441,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   testBadge: {
+    marginTop: spacing.sm,
+  },
+  qrButton: {
     marginTop: spacing.sm,
   },
   toggleRow: {

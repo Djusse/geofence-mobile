@@ -25,10 +25,11 @@ export const MOCK_CONNECTIVITY_TEST =
   process.env.EXPO_PUBLIC_MOCK_CONNECTIVITY === 'true';
 
 /**
- * Autorise http://localhost, 127.0.0.1 et 10.0.2.2 (émulateur Android) pour les tests E2E locaux.
- * À activer uniquement en développement : EXPO_PUBLIC_ALLOW_LOCAL_DEV_LINK=true
+ * Autorise http:// vers IP privées / localhost (tests LAN avec APK/IPA release).
+ * Désactiver pour un build store strict : EXPO_PUBLIC_ALLOW_LOCAL_DEV_LINK=false
  */
-export const ALLOW_LOCAL_DEV_SENDING_LINK = true;
+export const ALLOW_LOCAL_DEV_SENDING_LINK =
+  process.env.EXPO_PUBLIC_ALLOW_LOCAL_DEV_LINK !== 'false';
 
 /** Intervalle par défaut entre deux envois groupés (tous paramètres actifs). */
 export const DEFAULT_TRANSMISSION_INTERVAL_SECONDS = 30;

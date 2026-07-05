@@ -22,6 +22,7 @@ interface SensorStoreState {
   parameterMappings: Map<string, string>;
   sparklineData: Map<string, number[]>;
   toggleSensor: (id: string) => void;
+  /** @deprecated L'intervalle d'envoi est global (Réglages). Conservé pour persistance legacy. */
   setFrequency: (id: string, seconds: number) => void;
   setParameterId: (sensorId: string, parametreId: string) => void;
   updateValue: (id: string, value: SensorValuePayload, timestamp?: Date) => void;

@@ -24,11 +24,18 @@ import { createDefaultSensors } from '@/constants/sensors';
 import { borderRadius, colors, spacing, typography } from '@/constants/theme';
 import { usePermissions } from '@/hooks/usePermissions';
 import { geofenceApi } from '@/services/api/geofence';
+import { applyMobileQrConfig } from '@/services/config/applyMobileQrConfig';
+import {
+  buildConnectivityMessage,
+  buildQrImportSummaryMessage,
+  extractLienEnvoiFromResult,
+} from '@/services/config/qrImportMessages';
 import { useAppStore } from '@/store/appStore';
 import { useSensorStore } from '@/store/sensorStore';
 import { showToast } from '@/store/toastStore';
 import { haptics } from '@/utils/haptics';
 import { CANONICAL_LINK_HINT, isCanonicalSendingLink } from '@/utils/sendingLinkParser';
+import { parseScannedQrContent, tryExtractLienEnvoiFromRaw } from '@/utils/mobileQrConfigParser';
 import { validateParameterUuid, validateSendingLink } from '@/utils/validators';
 
 type OnboardingStep = 'intro' | 'link' | 'parameters';
@@ -37,8 +44,8 @@ const ONBOARDING_STEPS = ['Lien d\'envoi', 'Paramètres'];
 
 const GUIDE_ITEMS = [
   'Créez un objet dans la plateforme Geofence',
-  'Copiez le lien HTTPS complet (objet + clé API) depuis la page Appareil',
-  'Testez la connexion puis mappez les UUID paramètres de vos capteurs',
+  'Ouvrez la page Appareil et scannez le QR de configuration mobile',
+  'Le lien, les UUID et les capteurs seront configurés automatiquement',
 ];
 
 export default function OnboardingScreen() {
@@ -50,7 +57,9 @@ export default function OnboardingScreen() {
   const [testMessage, setTestMessage] = useState('');
   const [parameterIds, setParameterIds] = useState<Record<string, string>>({});
   const [isFinishing, setIsFinishing] = useState(false);
+  const [isApplyingQr, setIsApplyingQr] = useState(false);
   const [qrScannerVisible, setQrScannerVisible] = useState(false);
+  const [importedFromFullQr, setImportedFromFullQr] = useState(false);
 
   const setSendingLink = useAppStore((state) => state.setSendingLink);
   const setConfigured = useAppStore((state) => state.setConfigured);
@@ -84,15 +93,195 @@ export default function OnboardingScreen() {
     setLink(value);
     setTestSuccess(null);
     setTestMessage('');
+    setImportedFromFullQr(false);
     validateLink(value);
   };
 
+  function applyConnectivityResult(success: boolean, message: string) {
+    setTestSuccess(success);
+    setTestMessage(message);
+    if (success) {
+      haptics.success();
+    } else {
+      haptics.error();
+    }
+  }
+
+  const finishOnboarding = useCallback(
+    async (skipParameterMapping = false) => {
+      if (isFinishing) {
+        return;
+      }
+
+      if (!skipParameterMapping && !MOCK_CONNECTIVITY_TEST) {
+        const invalidSensor = sensors.find((sensor) => {
+          const customId = parameterIds[sensor.id]?.trim();
+          return customId !== undefined && customId !== '' && !validateParameterUuid(customId);
+        });
+        if (invalidSensor) {
+          showToast(
+            `UUID invalide pour « ${invalidSensor.name} » — copiez l'identifiant depuis la plateforme web.`,
+            'error',
+          );
+          haptics.error();
+          return;
+        }
+      }
+
+      setIsFinishing(true);
+      try {
+        for (const sensor of sensors) {
+          const customId = parameterIds[sensor.id]?.trim();
+
+          if (!skipParameterMapping && customId) {
+            setParameterId(sensor.id, customId);
+          } else if (MOCK_CONNECTIVITY_TEST) {
+            setParameterId(
+              sensor.id,
+              customId && !skipParameterMapping
+                ? customId
+                : `${SIMULATED_PARAMETER_ID_PREFIX}${sensor.id}`,
+            );
+          }
+        }
+
+        if (!MOCK_CONNECTIVITY_TEST && Platform.OS !== 'web') {
+          await requestNotificationPermission();
+        }
+
+        await setConfigured(true);
+        haptics.success();
+        showToast('Configuration terminée', 'success');
+        router.replace('/(tabs)/dashboard' as Href);
+      } catch (error) {
+        console.error('finishOnboarding failed:', error);
+        if (MOCK_CONNECTIVITY_TEST) {
+          await setConfigured(true);
+          router.replace('/(tabs)/dashboard' as Href);
+        }
+      } finally {
+        setIsFinishing(false);
+      }
+    },
+    [
+      isFinishing,
+      parameterIds,
+      requestNotificationPermission,
+      sensors,
+      setConfigured,
+      setParameterId,
+    ],
+  );
+
+  const importQrOrLinkContent = useCallback(
+    async (raw: string) => {
+      const trimmed = raw.trim();
+      if (!trimmed) {
+        return;
+      }
+
+      const preview = parseScannedQrContent(trimmed);
+      if (preview.kind === 'invalid') {
+        setTestSuccess(null);
+        setTestMessage('');
+        setImportedFromFullQr(false);
+        showToast(preview.reason, 'error');
+        haptics.error();
+        return;
+      }
+
+      setIsApplyingQr(true);
+      setQrScannerVisible(false);
+
+      try {
+        const result = await applyMobileQrConfig(trimmed);
+        if (!result.success) {
+          showToast(result.error ?? 'QR non reconnu', 'error');
+          haptics.error();
+          return;
+        }
+
+        const lienEnvoi = extractLienEnvoiFromResult(result);
+        if (lienEnvoi) {
+          setLink(lienEnvoi);
+          validateLink(lienEnvoi);
+        }
+
+        if (result.parsed.kind === 'config') {
+          setImportedFromFullQr(true);
+
+          if (result.connectivityTest) {
+            const message = buildConnectivityMessage(
+              result.connectivityTest.success,
+              result.connectivityTest.error,
+              result.connectivityTest.httpCode,
+            );
+            applyConnectivityResult(result.connectivityTest.success, message);
+          }
+
+          showToast(buildQrImportSummaryMessage(result), 'success');
+
+          if (result.permissionBlockedSensorIds.length > 0) {
+            showToast(
+              'UUID configurés ; activez les capteurs après avoir accordé les permissions',
+              'info',
+            );
+          }
+
+          if (result.connectivityTest?.success) {
+            await finishOnboarding(true);
+          } else if (result.connectivityTest) {
+            showToast(
+              buildConnectivityMessage(
+                false,
+                result.connectivityTest.error,
+                result.connectivityTest.httpCode,
+              ),
+              'error',
+            );
+          }
+          return;
+        }
+
+        if (result.connectivityTest) {
+          const message = buildConnectivityMessage(
+            result.connectivityTest.success,
+            result.connectivityTest.error,
+            result.connectivityTest.httpCode,
+          );
+          applyConnectivityResult(result.connectivityTest.success, message);
+          showToast(message, result.connectivityTest.success ? 'success' : 'error');
+        } else {
+          showToast('Lien scanné depuis le QR code', 'info');
+        }
+      } finally {
+        setIsApplyingQr(false);
+      }
+    },
+    [finishOnboarding, validateLink],
+  );
+
   const handlePaste = async () => {
     const text = await Clipboard.getStringAsync();
-    if (text) {
-      handleLinkChange(text.trim());
-      showToast('Lien collé depuis le presse-papiers', 'info');
+    if (!text) {
+      return;
     }
+
+    const trimmed = text.trim();
+    if (parseScannedQrContent(trimmed).kind !== 'invalid') {
+      await importQrOrLinkContent(trimmed);
+      return;
+    }
+
+    const extractedLink = tryExtractLienEnvoiFromRaw(trimmed);
+    if (extractedLink) {
+      handleLinkChange(extractedLink);
+      showToast('Lien extrait du contenu collé', 'info');
+      return;
+    }
+
+    showToast('Contenu non reconnu — attendu : QR Geofence ou lien HTTPS', 'error');
+    haptics.error();
   };
 
   const handleTestConnection = async () => {
@@ -129,63 +318,22 @@ export default function OnboardingScreen() {
       return;
     }
     await setSendingLink(link.trim());
-    setStep('parameters');
-  };
 
-  const finishOnboarding = async (skipParameterMapping = false) => {
-    if (isFinishing) {
+    if (importedFromFullQr) {
+      await finishOnboarding(true);
       return;
     }
 
-    if (!skipParameterMapping && !MOCK_CONNECTIVITY_TEST) {
-      const invalidSensor = sensors.find((sensor) => {
-        const customId = parameterIds[sensor.id]?.trim();
-        return customId !== undefined && customId !== '' && !validateParameterUuid(customId);
-      });
-      if (invalidSensor) {
-        showToast(
-          `UUID invalide pour « ${invalidSensor.name} » — copiez l'identifiant depuis la plateforme web.`,
-          'error',
-        );
-        haptics.error();
-        return;
+    const mappings = useSensorStore.getState().parameterMappings;
+    const initial: Record<string, string> = {};
+    for (const sensor of sensors) {
+      const mapped = mappings.get(sensor.id);
+      if (mapped) {
+        initial[sensor.id] = mapped;
       }
     }
-
-    setIsFinishing(true);
-    try {
-      for (const sensor of sensors) {
-        const customId = parameterIds[sensor.id]?.trim();
-
-        if (!skipParameterMapping && customId) {
-          setParameterId(sensor.id, customId);
-        } else if (MOCK_CONNECTIVITY_TEST) {
-          setParameterId(
-            sensor.id,
-            customId && !skipParameterMapping
-              ? customId
-              : `${SIMULATED_PARAMETER_ID_PREFIX}${sensor.id}`,
-          );
-        }
-      }
-
-      if (!MOCK_CONNECTIVITY_TEST && Platform.OS !== 'web') {
-        await requestNotificationPermission();
-      }
-
-      await setConfigured(true);
-      haptics.success();
-      showToast('Configuration terminée', 'success');
-      router.replace('/(tabs)/dashboard' as Href);
-    } catch (error) {
-      console.error('finishOnboarding failed:', error);
-      if (MOCK_CONNECTIVITY_TEST) {
-        await setConfigured(true);
-        router.replace('/(tabs)/dashboard' as Href);
-      }
-    } finally {
-      setIsFinishing(false);
-    }
+    setParameterIds(initial);
+    setStep('parameters');
   };
 
   if (step === 'intro') {
@@ -298,6 +446,8 @@ export default function OnboardingScreen() {
             <Button
               title="Scanner QR code"
               variant="ghost"
+              loading={isApplyingQr}
+              disabled={isApplyingQr || isFinishing}
               onPress={() => setQrScannerVisible(true)}
               style={styles.qrButton}
             />
@@ -307,10 +457,17 @@ export default function OnboardingScreen() {
             visible={qrScannerVisible}
             onClose={() => setQrScannerVisible(false)}
             onScan={(data) => {
-              handleLinkChange(data);
-              showToast('Lien scanné depuis le QR code', 'info');
+              void importQrOrLinkContent(data);
             }}
           />
+
+          {importedFromFullQr ? (
+            <Badge
+              label="Configuration QR importée — mappings enregistrés"
+              variant="success"
+              style={styles.validationBadge}
+            />
+          ) : null}
 
           {isLinkValid ? (
             <Badge
@@ -340,8 +497,9 @@ export default function OnboardingScreen() {
           ) : null}
 
           <Button
-            title="Commencer →"
-            disabled={!canStart}
+            title={importedFromFullQr ? 'Terminer →' : 'Commencer →'}
+            disabled={!canStart || isFinishing || isApplyingQr}
+            loading={isFinishing}
             onPress={() => void handleContinueToParameters()}
             style={styles.startButton}
           />

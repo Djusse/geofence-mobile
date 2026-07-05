@@ -35,7 +35,25 @@ function extractErrorMessage(data: unknown, fallback: string): string {
   return fallback;
 }
 
-function mapAxiosError(error: unknown, startedAt: number): SendResult {
+function networkErrorHint(url: string): string {
+  try {
+    const parsed = new URL(url);
+    const isPrivateHost =
+      parsed.hostname === 'localhost' ||
+      /^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[0-1])\.)/.test(parsed.hostname);
+    if (parsed.protocol === 'http:' && isPrivateHost) {
+      return (
+        'Connexion LAN impossible — vérifiez le même Wi-Fi que le serveur. ' +
+        'En build release, regénérez l\'APK/IPA après mise à jour réseau (HTTP LAN).'
+      );
+    }
+  } catch {
+    // ignore
+  }
+  return 'Network error - check connection';
+}
+
+function mapAxiosError(error: unknown, startedAt: number, requestUrl?: string): SendResult {
   if (axios.isAxiosError(error)) {
     if (error.code === 'ECONNABORTED') {
       return {
@@ -63,7 +81,7 @@ function mapAxiosError(error: unknown, startedAt: number): SendResult {
       success: false,
       httpCode: 0,
       duration: Date.now() - startedAt,
-      error: 'Network error - check connection',
+      error: requestUrl ? networkErrorHint(requestUrl) : 'Network error - check connection',
       category: 'network',
     };
   }
@@ -88,7 +106,7 @@ async function getFromGeofence(url: string): Promise<SendResult> {
       duration: Date.now() - startedAt,
     };
   } catch (error) {
-    return mapAxiosError(error, startedAt);
+    return mapAxiosError(error, startedAt, url);
   }
 }
 

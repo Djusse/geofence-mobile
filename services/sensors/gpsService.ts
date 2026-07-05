@@ -1,4 +1,5 @@
 import * as Location from 'expo-location';
+import { PermissionStatus } from 'expo-modules-core';
 
 import type { GeoJSONPoint } from '@/types/api.types';
 
@@ -38,6 +39,11 @@ async function getCurrentLocation(): Promise<Location.LocationObject | null> {
   }
 
   if (!(await isGpsAvailable())) {
+    return null;
+  }
+
+  const { status } = await Location.getForegroundPermissionsAsync();
+  if (status !== PermissionStatus.GRANTED) {
     return null;
   }
 

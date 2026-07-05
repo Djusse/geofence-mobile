@@ -43,7 +43,7 @@ export function parseSendingLink(link: unknown): ParsedSendingLink | null {
       parsed.searchParams.get('apiKey')?.trim() ??
       parsed.searchParams.get('apikey')?.trim() ??
       '';
-    if (!apiKey) {
+    if (!apiKey || /[/"'{}]/.test(apiKey)) {
       return null;
     }
 

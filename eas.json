@@ -10,13 +10,19 @@
     },
     "preview": {
       "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_ALLOW_LOCAL_DEV_LINK": "true"
+      },
       "android": {
         "buildType": "apk",
         "credentialsSource": "local"
       }
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_ALLOW_LOCAL_DEV_LINK": "true"
+      }
     }
   },
   "submit": {

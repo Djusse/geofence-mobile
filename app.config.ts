@@ -45,7 +45,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'POST_NOTIFICATIONS',
     ],
     predictiveBackGestureEnabled: false,
-    usesCleartextTraffic: true,
   },
   web: {
     bundler: 'metro',
@@ -59,9 +58,19 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       {
         android: {
           gradleWrapperVersion: '8.10.2',
+          usesCleartextTraffic: true,
+        },
+        ios: {
+          // ATS : autorise HTTP vers 192.168.x.x, 172.16.x.x, etc. (build release)
+          infoPlist: {
+            NSAppTransportSecurity: {
+              NSAllowsLocalNetworking: true,
+            },
+          },
         },
       },
     ],
+    './plugins/withLanNetworking.js',
     'expo-secure-store',
     [
       'expo-camera',

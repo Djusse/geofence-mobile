@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { Alert, Linking, Platform } from 'react-native';
 import { PermissionStatus } from 'expo-modules-core';
 
+import { requestPermissionForSensor as requestPermissionForSensorCore } from '@/services/permissions/sensorPermissionRequests';
 import {
   checkPermissionByType,
   type PermissionCheckStatus,
@@ -9,7 +10,6 @@ import {
 import {
   getPermissionExplanation,
   getSensorPermissions,
-  type SensorPermissionType,
 } from '@/utils/permissions';
 
 export type { PermissionCheckStatus };
@@ -28,77 +28,6 @@ async function confirmPermission(message: string): Promise<boolean> {
       { text: 'Continuer', onPress: () => resolve(true) },
     ]);
   });
-}
-
-async function requestLocationPermissions(): Promise<boolean> {
-  const Location = await import('expo-location');
-
-  const proceed = await confirmPermission(getPermissionExplanation('location_foreground'));
-  if (!proceed) {
-    return false;
-  }
-
-  const foreground = await Location.requestForegroundPermissionsAsync();
-  if (foreground.status !== PermissionStatus.GRANTED) {
-    showSettingsAlert(
-      'Localisation refusée',
-      'Autorisez la localisation dans les paramètres pour activer les capteurs GPS.',
-    );
-    return false;
-  }
-
-  const proceedBackground = await confirmPermission(
-    getPermissionExplanation('location_background'),
-  );
-  if (!proceedBackground) {
-    Alert.alert(
-      'Localisation limitée',
-      'Sans accès « Toujours », le GPS ne fonctionnera qu\'au premier plan.',
-    );
-    return true;
-  }
-
-  const background = await Location.requestBackgroundPermissionsAsync();
-  if (background.status !== PermissionStatus.GRANTED) {
-    Alert.alert(
-      'Localisation limitée',
-      'Seul l\'accès « Lors de l\'utilisation » a été accordé. Le GPS ne fonctionnera pas en arrière-plan.',
-    );
-  }
-
-  return true;
-}
-
-async function requestMotionPermission(): Promise<boolean> {
-  const { Accelerometer } = await import('expo-sensors');
-
-  const proceed = await confirmPermission(getPermissionExplanation('motion'));
-  if (!proceed) {
-    return false;
-  }
-
-  const response = await Accelerometer.requestPermissionsAsync();
-  if (response.status !== PermissionStatus.GRANTED) {
-    showSettingsAlert(
-      'Capteurs de mouvement refusés',
-      'Autorisez l\'accès aux capteurs de mouvement dans les paramètres.',
-    );
-    return false;
-  }
-
-  return true;
-}
-
-async function requestPermissionByType(permission: SensorPermissionType): Promise<boolean> {
-  switch (permission) {
-    case 'location_foreground':
-    case 'location_background':
-      return requestLocationPermissions();
-    case 'motion':
-      return requestMotionPermission();
-    default:
-      return true;
-  }
 }
 
 export function usePermissions() {
@@ -125,21 +54,7 @@ export function usePermissions() {
   );
 
   const requestPermissionForSensor = useCallback(async (sensorId: string): Promise<boolean> => {
-    const permissions = getSensorPermissions(sensorId);
-    if (permissions.length === 0) {
-      return true;
-    }
-
-    const uniquePermissions = [...new Set(permissions)];
-
-    for (const permission of uniquePermissions) {
-      const granted = await requestPermissionByType(permission);
-      if (!granted) {
-        return false;
-      }
-    }
-
-    return true;
+    return requestPermissionForSensorCore(sensorId);
   }, []);
 
   const requestNotificationPermission = useCallback(async (): Promise<boolean> => {
