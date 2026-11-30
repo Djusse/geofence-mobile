@@ -3,13 +3,14 @@ import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-na
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { SensorIcon } from '@/components/ui/AppIcon';
+import { SimulatedBadge } from '@/components/common/SimulatedBadge';
 import { SparklineChart } from '@/components/dashboard/SparklineChart';
-import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { colors, spacing, typography } from '@/constants/theme';
 import { useAppStore } from '@/store/appStore';
 import type { SensorConfig, SensorValuePayload } from '@/types/sensor.types';
 import { formatRelativeTime, formatSensorValue } from '@/utils/formatters';
+import { isSimulatedSensor } from '@/utils/simulationStatus';
 
 interface ValueDisplayProps {
   sensor: SensorConfig;
@@ -48,9 +49,10 @@ export function ValueDisplay({
   timestamp,
   showSparkline = true,
   sparklineData = [],
-  isSimulated = false,
+  isSimulated,
   onPress,
 }: ValueDisplayProps) {
+  const simulated = isSimulated ?? isSimulatedSensor(sensor);
   const { width: windowWidth } = useWindowDimensions();
   const transmissionIntervalSeconds = useAppStore((state) => state.transmissionIntervalSeconds);
   const freshness = getFreshness(timestamp, transmissionIntervalSeconds);
@@ -64,7 +66,7 @@ export function ValueDisplay({
         <View style={styles.titleRow}>
           <SensorIcon icon={sensor.icon} size={18} color={colors.primary} />
           <Text style={styles.title}>{sensor.name}</Text>
-          {isSimulated ? <Badge label={sensor.isCustom ? 'FICTIF' : 'SIM'} variant="pause" /> : null}
+          {simulated ? <SimulatedBadge /> : null}
         </View>
         <View style={styles.headerRight}>
           <View

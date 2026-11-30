@@ -5,6 +5,7 @@
 
 import { getSensorById } from '@/constants/sensors';
 import { testConnectivity } from '@/services/api/geofence';
+import { fetchMobileConfig } from '@/services/config/fetchMobileConfig';
 import {
   hasSensorPermissionGranted,
   requestPermissionForSensor,
@@ -21,6 +22,7 @@ import {
   type MobileQrFictifEntry,
   type ParsedQrContent,
 } from '@/utils/mobileQrConfigParser';
+import { normalizeSendingLinkInput } from '@/utils/sendingLinkParser';
 
 export interface ApplyMobileQrConfigOptions {
   /** Lance le ping après import (D10, défaut true). */
@@ -84,11 +86,13 @@ async function applyCatalogueEntry(entry: MobileQrCatalogueEntry): Promise<{
 
   sensorStore.setParameterId(entry.capteurId, entry.parametreId);
 
+  // Les valeurs autorisées d'un paramètre CHAINE ne doivent pas transformer un
+  // capteur physique en capteur simulé (A2/A4) : on ne touche pas à `enabled`,
+  // seul le repli sur émulation ci-dessous active la simulation.
   if (entry.valeursPossibles?.length) {
     sensorStore.setSimulationConfig(entry.capteurId, {
       ...(useSensorStore.getState().sensors.find((item) => item.id === entry.capteurId)
         ?.simulationConfig ?? { enabled: false }),
-      enabled: true,
       possibleValues: entry.valeursPossibles,
     });
   }
@@ -231,20 +235,27 @@ async function applyConfigPayload(
     }
   }
 
-  await useAppStore.getState().setSendingLink(payload.lienEnvoi);
+  // Un QR généré depuis un autre environnement est ramené sur l'instance de référence
+  // avant d'être persisté, pour que les envois partent bien vers `API_BASE_URL`.
+  const lienEnvoi = normalizeSendingLinkInput(payload.lienEnvoi);
+  await useAppStore.getState().setSendingLink(lienEnvoi);
 
+  // L6 : l'intervalle porté par le QR fait autorité — il vient du dispositif
+  // configuré sur la plateforme. On l'applique ET on verrouille le réglage pour
+  // que l'utilisateur ne puisse plus le diverger localement. Un nouveau scan
+  // écrase la valeur précédente : c'est la seule voie de modification.
   if (
     typeof payload.transmissionIntervalSeconds === 'number' &&
     payload.transmissionIntervalSeconds > 0
   ) {
     await useAppStore
       .getState()
-      .setTransmissionIntervalSeconds(payload.transmissionIntervalSeconds);
+      .applyTransmissionIntervalFromQr(payload.transmissionIntervalSeconds);
   }
 
   let connectivityTest: SendResult | undefined;
   if (options.runConnectivityTest !== false) {
-    connectivityTest = await testConnectivity(payload.lienEnvoi);
+    connectivityTest = await testConnectivity(lienEnvoi);
   }
 
   return {
@@ -260,7 +271,13 @@ async function applyConfigPayload(
 }
 
 /**
- * Parse et applique un contenu QR (JSON v1 ou lien seul).
+ * Parse et applique un contenu QR.
+ *
+ * Trois formats sont acceptés, tous ramenés au même pipeline d'écriture :
+ * - JSON `geofence-mobile-config` v1 (QR inline, repli hors ligne) ;
+ * - URL courte `/v1/config-mobile/{jeton}` (QR nominal, L8.2/L8.5) : le
+ *   payload est résolu par le serveur puis validé comme un payload inline ;
+ * - lien d'envoi canonique seul (rétrocompatibilité).
  */
 export async function applyMobileQrConfig(
   raw: string,
@@ -283,11 +300,12 @@ export async function applyMobileQrConfig(
   }
 
   if (parsed.kind === 'link-only') {
-    await useAppStore.getState().setSendingLink(parsed.lienEnvoi);
+    const lienEnvoi = normalizeSendingLinkInput(parsed.lienEnvoi);
+    await useAppStore.getState().setSendingLink(lienEnvoi);
 
     let connectivityTest: SendResult | undefined;
     if (options.runConnectivityTest !== false) {
-      connectivityTest = await testConnectivity(parsed.lienEnvoi);
+      connectivityTest = await testConnectivity(lienEnvoi);
     }
 
     return {
@@ -300,6 +318,48 @@ export async function applyMobileQrConfig(
       skippedUnknownCatalogueIds: [],
       permissionBlockedSensorIds: [],
       connectivityTest,
+    };
+  }
+
+  if (parsed.kind === 'config-url') {
+    const resolved = await fetchMobileConfig(parsed.url);
+    if (!resolved.success) {
+      // Un refus pour cause de type d'appareil est requalifié en `invalid` :
+      // les écrans affichent alors le message A8 explicite au lieu d'un simple
+      // « erreur réseau / jeton », qui masquerait la vraie cause.
+      const failureParsed: ParsedQrContent = resolved.rejectedDeviceKind
+        ? {
+            kind: 'invalid',
+            raw: parsed.raw,
+            reason: resolved.error,
+            rejectedDeviceKind: resolved.rejectedDeviceKind,
+          }
+        : parsed;
+      return {
+        success: false,
+        parsed: failureParsed,
+        catalogueMapped: 0,
+        catalogueActivated: 0,
+        fictifsCreated: 0,
+        fictifsActivated: 0,
+        skippedUnknownCatalogueIds: [],
+        permissionBlockedSensorIds: [],
+        error: resolved.error,
+      };
+    }
+
+    // Le reste du traitement est strictement celui d'un QR inline : un seul
+    // chemin d'écriture, donc l'intervalle imposé est verrouillé de la même
+    // façon et aucun mapping ne peut diverger entre les deux formats.
+    const applied = await applyConfigPayload(resolved.payload, options);
+    const resolvedParsed: ParsedQrContent = {
+      kind: 'config',
+      payload: resolved.payload,
+      raw: parsed.raw,
+    };
+    return {
+      parsed: resolvedParsed,
+      ...applied,
     };
   }
 

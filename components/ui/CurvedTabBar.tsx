@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import type { BottomTabBarProps } from 'expo-router/build/react-navigation/bottom-tabs';
 import { useEffect, useState } from 'react';
 import { LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -90,14 +89,9 @@ export function CurvedTabBar({ state, descriptors, navigation }: BottomTabBarPro
           style={[styles.activeCircle, animatedActiveCircleStyle]}
           pointerEvents="none"
         >
-          <LinearGradient
-            colors={[colors.gradientMid, colors.gradientStart, colors.gradientEnd]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.activeCircleGradient}
-          >
+          <View style={styles.activeCircleInner}>
             <Ionicons name={activeIcons.active} size={ICON_SIZE} color={colors.white} />
-          </LinearGradient>
+          </View>
           {activeBadge != null ? (
             <View style={styles.activeBadge}>
               <Text style={styles.badgeText}>
@@ -283,15 +277,15 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     elevation: 8,
   },
-  activeCircleGradient: {
+  activeCircleInner: {
     flex: 1,
     borderRadius: ACTIVE_CIRCLE / 2,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 3,
     borderColor: colors.white,
-  },
-  badge: {
+  },  badge: {
     position: 'absolute',
     top: -8,
     right: -12,

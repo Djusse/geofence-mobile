@@ -28,12 +28,16 @@ export default function Root({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Charte Geofence : fond blanc dans les deux schémas, afin d'éviter un flash
+ * noir avant l'hydratation du thème (l'app ne propose pas de mode sombre).
+ */
 const responsiveBackground = `
 body {
-  background-color: #fff;
+  background-color: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
   body {
-    background-color: #000;
+    background-color: #ffffff;
   }
 }`;

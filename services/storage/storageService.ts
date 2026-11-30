@@ -36,6 +36,11 @@ export interface AppPreferences {
   wasTransmitting?: boolean;
   /** Intervalle entre deux envois groupés (secondes). */
   transmissionIntervalSeconds?: number;
+  /**
+   * L6 — vrai quand l'intervalle a été imposé par un QR de configuration.
+   * Il devient alors non modifiable localement, y compris après redémarrage.
+   */
+  transmissionIntervalLockedByQr?: boolean;
 }
 
 const DEFAULT_APP_PREFERENCES: AppPreferences = {

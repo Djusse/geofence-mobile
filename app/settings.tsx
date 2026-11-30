@@ -14,20 +14,23 @@ import {
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { SectionHeader } from '@/components/common/SectionHeader';
 import { MockModeBanner } from '@/components/common/MockModeBanner';
+import { QrImportRecapCard } from '@/components/onboarding/QrImportRecapCard';
 import { QrLinkScannerModal } from '@/components/onboarding/QrLinkScannerModal';
 import { FrequencyPicker } from '@/components/sensors/FrequencyPicker';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { APP_VERSION, LINK_REVEAL_DURATION_MS, MOCK_CONNECTIVITY_TEST } from '@/constants/config';
-import { DEVICE_TRANSMISSION_FREQUENCIES } from '@/constants/frequencies';
+import { DEVICE_TRANSMISSION_FREQUENCIES, getPickerOptions } from '@/constants/frequencies';
 import { colors, spacing, typography } from '@/constants/theme';
 import { usePermissionStatuses } from '@/hooks/usePermissionStatuses';
 import { usePermissions } from '@/hooks/usePermissions';
 import { geofenceApi } from '@/services/api/geofence';
 import { applyMobileQrConfig } from '@/services/config/applyMobileQrConfig';
+import { buildQrImportRecap, type QrImportRecap } from '@/services/config/qrImportRecap';
 import {
   buildConnectivityMessage,
+  buildDeviceKindRejectionMessage,
   buildQrImportSummaryMessage,
 } from '@/services/config/qrImportMessages';
 import { storageService } from '@/services/storage/storageService';
@@ -42,7 +45,12 @@ import {
   PERMISSION_LABELS,
 } from '@/utils/permissionChecks';
 import { ALL_SENSOR_PERMISSIONS } from '@/utils/permissions';
-import { CANONICAL_LINK_HINT, isCanonicalSendingLink } from '@/utils/sendingLinkParser';
+import {
+  CANONICAL_LINK_HINT,
+  DEFAULT_INGEST_PREFIX,
+  isCanonicalSendingLink,
+  normalizeSendingLinkInput,
+} from '@/utils/sendingLinkParser';
 import { validateSendingLink } from '@/utils/validators';
 import { haptics } from '@/utils/haptics';
 
@@ -51,6 +59,9 @@ export default function SettingsScreen() {
   const autoRestart = useAppStore((state) => state.autoRestart);
   const notificationsEnabled = useAppStore((state) => state.notificationsEnabled);
   const transmissionIntervalSeconds = useAppStore((state) => state.transmissionIntervalSeconds);
+  const transmissionIntervalLockedByQr = useAppStore(
+    (state) => state.transmissionIntervalLockedByQr,
+  );
   const isTransmitting = useAppStore((state) => state.isTransmitting);
   const setSendingLink = useAppStore((state) => state.setSendingLink);
   const setAutoRestart = useAppStore((state) => state.setAutoRestart);
@@ -73,6 +84,7 @@ export default function SettingsScreen() {
   const [resetWord] = useState(() => generateRandomWord());
   const [qrScannerVisible, setQrScannerVisible] = useState(false);
   const [isApplyingQr, setIsApplyingQr] = useState(false);
+  const [qrRecap, setQrRecap] = useState<QrImportRecap | null>(null);
 
   const revealTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -104,19 +116,37 @@ export default function SettingsScreen() {
     ? validateSendingLink(editedLink)
     : isCanonicalSendingLink(editedLink);
 
+  /** Réécrit la saisie sur l'instance de référence avant toute validation réseau. */
+  const normalizeEditedLink = () => {
+    const normalized = normalizeSendingLinkInput(editedLink);
+    setEditedLink(normalized);
+    return normalized;
+  };
+
+  const startEditingLink = () => {
+    setEditedLink(sendingLink || DEFAULT_INGEST_PREFIX);
+    setIsEditingLink(true);
+    setTestResult(null);
+  };
+
   const handleSaveLink = async () => {
-    if (!isEditedLinkValid) {
+    const target = normalizeEditedLink();
+    const targetValid = MOCK_CONNECTIVITY_TEST
+      ? validateSendingLink(target)
+      : isCanonicalSendingLink(target);
+
+    if (!targetValid) {
       Alert.alert(
         'Lien invalide',
         MOCK_CONNECTIVITY_TEST
-          ? 'Le format HTTPS du lien d\'envoi est incorrect.'
+          ? 'Le format du lien d\'envoi est incorrect.'
           : `Format attendu :\n${CANONICAL_LINK_HINT}`,
       );
       return;
     }
 
     setIsTesting(true);
-    const result = await geofenceApi.testConnectivity(editedLink.trim());
+    const result = await geofenceApi.testConnectivity(target);
     setIsTesting(false);
 
     if (!result.success) {
@@ -131,7 +161,7 @@ export default function SettingsScreen() {
       stopTransmission();
     }
 
-    await setSendingLink(editedLink.trim());
+    await setSendingLink(target);
     setIsEditingLink(false);
     setTestResult('success');
     setLinkRevealed(false);
@@ -140,7 +170,7 @@ export default function SettingsScreen() {
   };
 
   const handleTestLink = async () => {
-    const linkToTest = isEditingLink ? editedLink : sendingLink;
+    const linkToTest = isEditingLink ? normalizeEditedLink() : sendingLink;
     const linkValid = linkToTest
       ? MOCK_CONNECTIVITY_TEST
         ? validateSendingLink(linkToTest)
@@ -151,7 +181,7 @@ export default function SettingsScreen() {
     }
 
     setIsTesting(true);
-    const result = await geofenceApi.testConnectivity(linkToTest.trim());
+    const result = await geofenceApi.testConnectivity(linkToTest);
     setIsTesting(false);
     setTestResult(result.success ? 'success' : 'error');
     if (result.success) {
@@ -182,12 +212,21 @@ export default function SettingsScreen() {
     try {
       const result = await applyMobileQrConfig(raw.trim());
       if (!result.success) {
-        showToast(result.error ?? 'QR non reconnu', 'error');
+        // L4.3 / décision A8 : refus explicite d'un QR destiné à un autre type
+        // d'appareil (boîtier matériel) au lieu d'un import silencieux.
+        const rejection =
+          result.parsed.kind === 'invalid'
+            ? buildDeviceKindRejectionMessage(result.parsed.rejectedDeviceKind)
+            : null;
+        setQrRecap(null);
+        showToast(rejection ?? result.error ?? 'QR non reconnu', 'error');
         haptics.error();
         return;
       }
 
       if (result.parsed.kind === 'config') {
+        // L4.2 : récapitulatif séparant capteurs du téléphone et grandeurs simulées.
+        setQrRecap(buildQrImportRecap(result));
         showToast(buildQrImportSummaryMessage(result), 'success');
         if (result.permissionBlockedSensorIds.length > 0) {
           showToast(
@@ -196,6 +235,7 @@ export default function SettingsScreen() {
           );
         }
       } else {
+        setQrRecap(null);
         showToast('Lien mis à jour depuis le QR code', 'info');
       }
 
@@ -232,11 +272,7 @@ export default function SettingsScreen() {
               <Button
                 title="Modifier"
                 variant="secondary"
-                onPress={() => {
-                  setEditedLink(sendingLink ?? '');
-                  setIsEditingLink(true);
-                  setTestResult(null);
-                }}
+                onPress={startEditingLink}
                 style={styles.rowButton}
               />
             </View>
@@ -266,6 +302,13 @@ export default function SettingsScreen() {
                 setEditedLink(text);
                 setTestResult(null);
               }}
+              onBlurValidate={normalizeEditedLink}
+              placeholder="{objetId}?apiKey=dev_..."
+              error={
+                editedLink.trim() !== '' && !isEditedLinkValid
+                  ? `Format attendu : ${CANONICAL_LINK_HINT}`
+                  : undefined
+              }
               autoCapitalize="none"
               autoCorrect={false}
             />
@@ -301,6 +344,8 @@ export default function SettingsScreen() {
         ) : null}
       </View>
 
+      {qrRecap ? <QrImportRecapCard recap={qrRecap} /> : null}
+
       <QrLinkScannerModal
         visible={qrScannerVisible}
         onClose={() => setQrScannerVisible(false)}
@@ -318,8 +363,15 @@ export default function SettingsScreen() {
         <FrequencyPicker
           value={transmissionIntervalSeconds}
           onChange={(seconds) => void setTransmissionIntervalSeconds(seconds)}
-          options={DEVICE_TRANSMISSION_FREQUENCIES}
+          options={getPickerOptions(DEVICE_TRANSMISSION_FREQUENCIES, transmissionIntervalSeconds)}
+          disabled={transmissionIntervalLockedByQr}
         />
+        {transmissionIntervalLockedByQr ? (
+          <Text style={styles.intervalLockHint}>
+            Intervalle imposé par le dispositif : il a été transmis par le QR de configuration et
+            ne peut plus être modifié ici. Scannez un nouveau QR pour le changer.
+          </Text>
+        ) : null}
         <View style={styles.toggleRow}>
           <Text style={styles.toggleLabel}>Notifications d'erreurs</Text>
           <Switch
@@ -467,6 +519,13 @@ const styles = StyleSheet.create({
     color: colors.inkMuted,
     marginBottom: spacing.sm,
     lineHeight: typography.fontSize.sm * typography.lineHeight.normal,
+  },
+  intervalLockHint: {
+    marginTop: spacing.xs,
+    fontSize: typography.fontSize.xs,
+    color: colors.inkMuted,
+    fontStyle: 'italic',
+    lineHeight: typography.fontSize.xs * typography.lineHeight.normal,
   },
   permissionRow: {
     flexDirection: 'row',

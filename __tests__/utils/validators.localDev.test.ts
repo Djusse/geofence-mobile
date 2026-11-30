@@ -1,6 +1,8 @@
 jest.mock('@/constants/config', () => ({
   ...jest.requireActual('@/constants/config'),
   ALLOW_LOCAL_DEV_SENDING_LINK: true,
+  // On teste l'acceptation brute des hôtes LAN, pas la réécriture d'origine.
+  FORCE_INGEST_HOST: false,
 }));
 
 import { isCanonicalSendingLink } from '@/utils/sendingLinkParser';

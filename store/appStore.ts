@@ -23,6 +23,11 @@ interface AppStoreState {
   notificationsEnabled: boolean;
   /** Intervalle fixe entre deux envois groupés (tous paramètres actifs). */
   transmissionIntervalSeconds: number;
+  /**
+   * L6 — l'intervalle provient du QR de configuration du dispositif : il est
+   * imposé par la plateforme et n'est plus modifiable dans l'application.
+   */
+  transmissionIntervalLockedByQr: boolean;
   lastSuccessAt: Date | null;
   lastErrorAt: Date | null;
   totalSent: number;
@@ -39,6 +44,8 @@ interface AppStoreState {
   setAutoRestart: (enabled: boolean) => Promise<void>;
   setNotificationsEnabled: (enabled: boolean) => Promise<void>;
   setTransmissionIntervalSeconds: (seconds: number) => Promise<void>;
+  /** Applique l'intervalle imposé par un QR et verrouille le réglage. */
+  applyTransmissionIntervalFromQr: (seconds: number) => Promise<void>;
   hydrateFromStorage: () => Promise<void>;
   resetApp: () => void;
 }
@@ -55,6 +62,7 @@ const INITIAL_STATE: Omit<
   | 'setAutoRestart'
   | 'setNotificationsEnabled'
   | 'setTransmissionIntervalSeconds'
+  | 'applyTransmissionIntervalFromQr'
   | 'hydrateFromStorage'
   | 'resetApp'
 > = {
@@ -65,6 +73,7 @@ const INITIAL_STATE: Omit<
   autoRestart: false,
   notificationsEnabled: true,
   transmissionIntervalSeconds: DEFAULT_TRANSMISSION_INTERVAL_SECONDS,
+  transmissionIntervalLockedByQr: false,
   lastSuccessAt: null,
   lastErrorAt: null,
   totalSent: 0,
@@ -79,6 +88,7 @@ async function persistPreferences(state: {
   notificationsEnabled: boolean;
   wasTransmitting: boolean;
   transmissionIntervalSeconds: number;
+  transmissionIntervalLockedByQr: boolean;
 }): Promise<void> {
   await storageService.saveAppPreferences({
     isConfigured: state.isConfigured,
@@ -86,6 +96,7 @@ async function persistPreferences(state: {
     notificationsEnabled: state.notificationsEnabled,
     wasTransmitting: state.wasTransmitting,
     transmissionIntervalSeconds: state.transmissionIntervalSeconds,
+    transmissionIntervalLockedByQr: state.transmissionIntervalLockedByQr,
   });
 }
 
@@ -96,6 +107,7 @@ function snapshotPreferences(state: AppStoreState) {
     notificationsEnabled: state.notificationsEnabled,
     wasTransmitting: state.wasTransmitting,
     transmissionIntervalSeconds: state.transmissionIntervalSeconds,
+    transmissionIntervalLockedByQr: state.transmissionIntervalLockedByQr,
   };
 }
 
@@ -166,7 +178,16 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   },
 
   setTransmissionIntervalSeconds: async (transmissionIntervalSeconds) => {
+    // L6 : un intervalle imposé par le QR ne peut plus être changé localement.
+    if (get().transmissionIntervalLockedByQr) {
+      return;
+    }
     set({ transmissionIntervalSeconds });
+    await persistPreferences(snapshotPreferences(get()));
+  },
+
+  applyTransmissionIntervalFromQr: async (transmissionIntervalSeconds) => {
+    set({ transmissionIntervalSeconds, transmissionIntervalLockedByQr: true });
     await persistPreferences(snapshotPreferences(get()));
   },
 
@@ -184,6 +205,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       wasTransmitting: preferences?.wasTransmitting ?? false,
       transmissionIntervalSeconds:
         preferences?.transmissionIntervalSeconds ?? DEFAULT_TRANSMISSION_INTERVAL_SECONDS,
+      transmissionIntervalLockedByQr: preferences?.transmissionIntervalLockedByQr ?? false,
     });
   },
 

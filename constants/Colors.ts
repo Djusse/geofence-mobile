@@ -1,19 +1,26 @@
-const tintColorLight = '#2f95dc';
-const tintColorDark = '#fff';
+import { colors } from '@/constants/theme';
+
+/**
+ * Palette héritée du template Expo, conservée pour `components/Themed.tsx`.
+ * Dérivée du thème Geofence (blanc / bleu nuit / orange) : plus aucune couleur
+ * hors charte n'est définie ici.
+ */
+const tintColorLight = colors.accent;
+const tintColorDark = colors.white;
 
 export default {
   light: {
-    text: '#000',
-    background: '#fff',
+    text: colors.ink,
+    background: colors.white,
     tint: tintColorLight,
-    tabIconDefault: '#ccc',
+    tabIconDefault: colors.inkDisabled,
     tabIconSelected: tintColorLight,
   },
   dark: {
-    text: '#fff',
-    background: '#000',
+    text: colors.white,
+    background: colors.night,
     tint: tintColorDark,
-    tabIconDefault: '#ccc',
+    tabIconDefault: colors.inkDisabled,
     tabIconSelected: tintColorDark,
   },
 };

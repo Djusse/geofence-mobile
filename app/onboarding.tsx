@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { MockModeBanner } from '@/components/common/MockModeBanner';
 import { StepIndicator } from '@/components/common/StepIndicator';
 import { OnboardingIntro } from '@/components/onboarding/OnboardingIntro';
+import { QrImportRecapCard } from '@/components/onboarding/QrImportRecapCard';
 import { QrLinkScannerModal } from '@/components/onboarding/QrLinkScannerModal';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -25,6 +26,7 @@ import { borderRadius, colors, spacing, typography } from '@/constants/theme';
 import { usePermissions } from '@/hooks/usePermissions';
 import { geofenceApi } from '@/services/api/geofence';
 import { applyMobileQrConfig } from '@/services/config/applyMobileQrConfig';
+import { buildQrImportRecap, type QrImportRecap } from '@/services/config/qrImportRecap';
 import {
   buildConnectivityMessage,
   buildQrImportSummaryMessage,
@@ -34,8 +36,17 @@ import { useAppStore } from '@/store/appStore';
 import { useSensorStore } from '@/store/sensorStore';
 import { showToast } from '@/store/toastStore';
 import { haptics } from '@/utils/haptics';
-import { CANONICAL_LINK_HINT, isCanonicalSendingLink } from '@/utils/sendingLinkParser';
-import { parseScannedQrContent, tryExtractLienEnvoiFromRaw } from '@/utils/mobileQrConfigParser';
+import {
+  CANONICAL_LINK_HINT,
+  DEFAULT_INGEST_PREFIX,
+  isCanonicalSendingLink,
+  normalizeSendingLinkInput,
+} from '@/utils/sendingLinkParser';
+import {
+  buildDeviceKindRejectionMessage,
+  parseScannedQrContent,
+  tryExtractLienEnvoiFromRaw,
+} from '@/utils/mobileQrConfigParser';
 import { validateParameterUuid, validateSendingLink } from '@/utils/validators';
 
 type OnboardingStep = 'intro' | 'link' | 'parameters';
@@ -50,7 +61,8 @@ const GUIDE_ITEMS = [
 
 export default function OnboardingScreen() {
   const [step, setStep] = useState<OnboardingStep>('intro');
-  const [link, setLink] = useState('');
+  // Le serveur d'ingestion est prérempli : l'utilisateur ne complète que l'UUID et la clé.
+  const [link, setLink] = useState(DEFAULT_INGEST_PREFIX);
   const [linkError, setLinkError] = useState<string | undefined>();
   const [isTesting, setIsTesting] = useState(false);
   const [testSuccess, setTestSuccess] = useState<boolean | null>(null);
@@ -60,6 +72,7 @@ export default function OnboardingScreen() {
   const [isApplyingQr, setIsApplyingQr] = useState(false);
   const [qrScannerVisible, setQrScannerVisible] = useState(false);
   const [importedFromFullQr, setImportedFromFullQr] = useState(false);
+  const [qrRecap, setQrRecap] = useState<QrImportRecap | null>(null);
 
   const setSendingLink = useAppStore((state) => state.setSendingLink);
   const setConfigured = useAppStore((state) => state.setConfigured);
@@ -84,10 +97,30 @@ export default function OnboardingScreen() {
       valid
         ? undefined
         : MOCK_CONNECTIVITY_TEST
-          ? 'URL HTTPS invalide'
+          ? 'URL invalide'
           : `Format attendu : ${CANONICAL_LINK_HINT}`,
     );
   }, []);
+
+  /**
+   * Valide une saisie en la réécrivant sur l'instance de référence :
+   * complète une URL partielle, corrige une origine `localhost`/LAN issue d'un QR.
+   * À appeler au collage, au scan et à la sortie du champ — jamais pendant la frappe.
+   *
+   * Ne touche pas à `importedFromFullQr` : la normalisation ne change pas la
+   * provenance du lien, seulement son origine.
+   */
+  const commitLink = useCallback(
+    (raw: string) => {
+      const normalized = normalizeSendingLinkInput(raw);
+      setLink(normalized);
+      setTestSuccess(null);
+      setTestMessage('');
+      validateLink(normalized);
+      return normalized;
+    },
+    [validateLink],
+  );
 
   const handleLinkChange = (value: string) => {
     setLink(value);
@@ -185,7 +218,13 @@ export default function OnboardingScreen() {
         setTestSuccess(null);
         setTestMessage('');
         setImportedFromFullQr(false);
-        showToast(preview.reason, 'error');
+        setQrRecap(null);
+        // L4.3 / décision A8 : message explicite quand le QR vise un autre
+        // dispositif que l'application mobile (ex. boîtier matériel).
+        showToast(
+          buildDeviceKindRejectionMessage(preview.rejectedDeviceKind) ?? preview.reason,
+          'error',
+        );
         haptics.error();
         return;
       }
@@ -196,19 +235,27 @@ export default function OnboardingScreen() {
       try {
         const result = await applyMobileQrConfig(trimmed);
         if (!result.success) {
-          showToast(result.error ?? 'QR non reconnu', 'error');
+          // L4.3 / décision A8 : un QR destiné à un autre type d'appareil est
+          // refusé avec un message qui explique quoi demander à l'administrateur.
+          const rejection =
+            result.parsed.kind === 'invalid'
+              ? buildDeviceKindRejectionMessage(result.parsed.rejectedDeviceKind)
+              : null;
+          setQrRecap(null);
+          showToast(rejection ?? result.error ?? 'QR non reconnu', 'error');
           haptics.error();
           return;
         }
 
         const lienEnvoi = extractLienEnvoiFromResult(result);
         if (lienEnvoi) {
-          setLink(lienEnvoi);
-          validateLink(lienEnvoi);
+          commitLink(lienEnvoi);
         }
 
         if (result.parsed.kind === 'config') {
           setImportedFromFullQr(true);
+          // L4.2 : récapitulatif séparant capteurs du téléphone et grandeurs simulées.
+          setQrRecap(buildQrImportRecap(result));
 
           if (result.connectivityTest) {
             const message = buildConnectivityMessage(
@@ -258,7 +305,7 @@ export default function OnboardingScreen() {
         setIsApplyingQr(false);
       }
     },
-    [finishOnboarding, validateLink],
+    [commitLink, finishOnboarding],
   );
 
   const handlePaste = async () => {
@@ -273,14 +320,15 @@ export default function OnboardingScreen() {
       return;
     }
 
-    const extractedLink = tryExtractLienEnvoiFromRaw(trimmed);
+    // Collage partiel : `/v1/mesures/{uuid}?apiKey=...` reçoit l'origine de référence.
+    const extractedLink = tryExtractLienEnvoiFromRaw(normalizeSendingLinkInput(trimmed));
     if (extractedLink) {
-      handleLinkChange(extractedLink);
+      commitLink(extractedLink);
       showToast('Lien extrait du contenu collé', 'info');
       return;
     }
 
-    showToast('Contenu non reconnu — attendu : QR Geofence ou lien HTTPS', 'error');
+    showToast('Contenu non reconnu — attendu : QR Geofence ou lien d\'envoi', 'error');
     haptics.error();
   };
 
@@ -293,7 +341,8 @@ export default function OnboardingScreen() {
     setTestSuccess(null);
     setTestMessage('');
 
-    const result = await geofenceApi.testConnectivity(link.trim());
+    const target = commitLink(link);
+    const result = await geofenceApi.testConnectivity(target);
 
     setIsTesting(false);
     setTestSuccess(result.success);
@@ -317,7 +366,11 @@ export default function OnboardingScreen() {
     if (!canStart) {
       return;
     }
-    await setSendingLink(link.trim());
+    const target = commitLink(link);
+    if (!isCanonicalSendingLink(target)) {
+      return;
+    }
+    await setSendingLink(target);
 
     if (importedFromFullQr) {
       await finishOnboarding(true);
@@ -408,7 +461,8 @@ export default function OnboardingScreen() {
           <Animated.View entering={FadeInDown.duration(500)}>
             <Text style={styles.title}>Lien d&apos;envoi</Text>
             <Text style={styles.subtitle}>
-              Collez le lien HTTPS fourni par la plateforme Geofence pour connecter ce dispositif.
+              Scannez le QR de configuration ou complétez le lien fourni par la plateforme
+              Geofence. Le serveur d'ingestion est déjà prérempli.
             </Text>
           </Animated.View>
 
@@ -431,9 +485,9 @@ export default function OnboardingScreen() {
                 label="Lien d'envoi Geofence"
                 value={link}
                 onChangeText={handleLinkChange}
-                onBlurValidate={validateLink}
+                onBlurValidate={commitLink}
                 error={linkError}
-                placeholder="https://api.geofence.example/..."
+                placeholder="{objetId}?apiKey=dev_..."
                 autoCapitalize="none"
                 autoCorrect={false}
                 keyboardType="url"
@@ -468,6 +522,8 @@ export default function OnboardingScreen() {
               style={styles.validationBadge}
             />
           ) : null}
+
+          {qrRecap ? <QrImportRecapCard recap={qrRecap} /> : null}
 
           {isLinkValid ? (
             <Badge

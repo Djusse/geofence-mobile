@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import Animated, { FadeInDown, FadeOutUp } from 'react-native-reanimated';
 
+import { SimulatedBadge, SIMULATED_BADGE_HINT } from '@/components/common/SimulatedBadge';
 import { SensorIcon } from '@/components/ui/AppIcon';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -14,6 +15,7 @@ import type { SensorConfig, SimulationConfig } from '@/types/sensor.types';
 import { DEFAULT_GEOSPATIAL_BOUNDS } from '@/utils/customSensors';
 import { formatRelativeTime, formatSensorValue } from '@/utils/formatters';
 import { haptics } from '@/utils/haptics';
+import { isSimulatedSensor } from '@/utils/simulationStatus';
 import {
   validateGeospatialBounds,
   validateNumericRange,
@@ -61,7 +63,7 @@ export function SensorCard({
 
   const simulation = sensor.simulationConfig ?? getDefaultSimulationConfig(sensor);
   const isCustom = Boolean(sensor.isCustom);
-  const isSimulated = isCustom || Boolean(simulation.enabled);
+  const isSimulated = isSimulatedSensor(sensor);
   const canToggle = isCustom || sensor.available || isSimulated;
   const isUnavailable = !sensor.available && !isSimulated;
   const hasConfigSection =
@@ -243,9 +245,12 @@ export function SensorCard({
 
       <View style={styles.badges}>
         <Badge label={SENSOR_TYPE_LABELS[sensor.type]} variant={getTypeBadgeVariant(sensor.type)} />
-        {isCustom ? <Badge label="FICTIF" variant="pause" /> : null}
-        {!isCustom && isSimulated ? <Badge label="SIM" variant="pause" /> : null}
+        {isSimulated ? <SimulatedBadge /> : null}
       </View>
+
+      {isSimulated ? (
+        <Text style={styles.simulatedHint}>{SIMULATED_BADGE_HINT}</Text>
+      ) : null}
 
       {configExpanded && hasConfigSection ? (
         <Animated.View
@@ -364,6 +369,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: spacing.sm,
+  },
+  simulatedHint: {
+    marginTop: spacing.sm,
+    fontSize: typography.fontSize.xs,
+    fontStyle: 'italic',
+    color: colors.error,
   },
   configSection: {
     marginTop: spacing.md,

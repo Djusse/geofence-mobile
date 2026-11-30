@@ -1,4 +1,4 @@
-import { ALLOW_LOCAL_DEV_SENDING_LINK } from '@/constants/config';
+import { ALLOW_LOCAL_DEV_SENDING_LINK, TRUSTED_HTTP_HOSTS } from '@/constants/config';
 
 const HTTPS_PROTOCOL = 'https:';
 const HTTP_PROTOCOL = 'http:';
@@ -33,6 +33,11 @@ function isPrivateIp(hostname: string): boolean {
   return /^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[0-1])\.)/.test(hostname);
 }
 
+/** Hôte d'ingestion de référence : accepté en http:// même hors mode dev. */
+function isTrustedHttpHost(hostname: string): boolean {
+  return TRUSTED_HTTP_HOSTS.has(hostname);
+}
+
 export function validateSendingLink(url: unknown): boolean {
   if (!isNonEmptyString(url)) {
     return false;
@@ -44,11 +49,12 @@ export function validateSendingLink(url: unknown): boolean {
     const parsed = new URL(trimmed);
     const isLocalDevHost =
       ALLOW_LOCAL_DEV_SENDING_LINK && isPrivateIp(parsed.hostname);
+    const isTrustedHttp = isTrustedHttpHost(parsed.hostname);
 
     if (parsed.protocol === HTTPS_PROTOCOL) {
       // production / staging
-    } else if (isLocalDevHost && parsed.protocol === HTTP_PROTOCOL) {
-      // dev E2E against local Docker API
+    } else if (parsed.protocol === HTTP_PROTOCOL && (isLocalDevHost || isTrustedHttp)) {
+      // dev E2E local, ou instance de référence servie en clair
     } else {
       return false;
     }
@@ -56,7 +62,7 @@ export function validateSendingLink(url: unknown): boolean {
     if (!parsed.hostname) {
       return false;
     }
-    if (!isLocalDevHost && !parsed.hostname.includes('.')) {
+    if (!isLocalDevHost && !isTrustedHttp && !parsed.hostname.includes('.')) {
       return false;
     }
     return parsed.pathname.length > 1 || parsed.search.length > 0;

@@ -18,6 +18,12 @@ interface FrequencyPickerProps {
   value: number;
   onChange: (seconds: number) => void;
   options?: FrequencyOption[];
+  /**
+   * L6 — désactive toute interaction. Utilisé quand l'intervalle a été imposé
+   * par un QR de configuration : la valeur reste affichée mais n'est plus
+   * modifiable depuis l'application.
+   */
+  disabled?: boolean;
 }
 
 function getOption(seconds: number, options: FrequencyOption[]): FrequencyOption | undefined {
@@ -32,6 +38,7 @@ export function FrequencyPicker({
   value,
   onChange,
   options = DEFAULT_FREQUENCIES,
+  disabled = false,
 }: FrequencyPickerProps) {
   const [modalVisible, setModalVisible] = useState(false);
 
@@ -40,10 +47,11 @@ export function FrequencyPicker({
   if (Platform.OS === 'ios') {
     return (
       <View>
-        <View style={styles.iosContainer}>
+        <View style={[styles.iosContainer, disabled && styles.containerDisabled]}>
           <Picker
             selectedValue={value}
             onValueChange={(itemValue: number) => onChange(Number(itemValue))}
+            enabled={!disabled}
             style={styles.picker}
             itemStyle={styles.pickerItem}
           >
@@ -61,12 +69,23 @@ export function FrequencyPicker({
     <>
       <View>
         <Pressable
-          style={styles.androidTrigger}
-          onPress={() => setModalVisible(true)}
+          style={[styles.androidTrigger, disabled && styles.containerDisabled]}
+          onPress={() => {
+            if (disabled) return;
+            setModalVisible(true);
+          }}
+          disabled={disabled}
           accessibilityRole="button"
+          accessibilityState={{ disabled }}
         >
-          <Text style={styles.androidTriggerText}>{getLabel(value, options)}</Text>
-          <Ionicons name="chevron-down" size={16} color={colors.inkMuted} />
+          <Text style={[styles.androidTriggerText, disabled && styles.textDisabled]}>
+            {getLabel(value, options)}
+          </Text>
+          {disabled ? (
+            <Ionicons name="lock-closed" size={16} color={colors.inkDisabled} />
+          ) : (
+            <Ionicons name="chevron-down" size={16} color={colors.inkMuted} />
+          )}
         </Pressable>
         {selectedUsage ? <Text style={styles.usageHint}>{selectedUsage}</Text> : null}
       </View>
@@ -126,6 +145,13 @@ const styles = StyleSheet.create({
   androidTriggerText: {
     fontSize: typography.fontSize.base,
     color: colors.ink,
+  },
+  containerDisabled: {
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+  },
+  textDisabled: {
+    color: colors.inkDisabled,
   },
   overlay: {
     flex: 1,

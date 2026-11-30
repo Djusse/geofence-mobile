@@ -5,6 +5,12 @@
 import type { ApplyMobileQrConfigResult } from '@/services/config/applyMobileQrConfig';
 import { MOCK_CONNECTIVITY_TEST } from '@/constants/config';
 
+/**
+ * Message de refus d'un QR visant un autre type d'appareil (L4.3 / décision A8).
+ * Réexporté depuis le parser pour rester la source unique du libellé.
+ */
+export { buildDeviceKindRejectionMessage } from '@/utils/mobileQrConfigParser';
+
 export function buildQrImportSummaryMessage(result: ApplyMobileQrConfigResult): string {
   if (result.parsed.kind !== 'config') {
     return 'Lien importé depuis le QR code';

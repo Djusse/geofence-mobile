@@ -31,6 +31,41 @@ export const MOCK_CONNECTIVITY_TEST =
 export const ALLOW_LOCAL_DEV_SENDING_LINK =
   process.env.EXPO_PUBLIC_ALLOW_LOCAL_DEV_LINK !== 'false';
 
+/**
+ * Origine de l'instance Geofence en ligne où le mobile dépose les mesures.
+ * Surchargeable au build : EXPO_PUBLIC_API_BASE_URL=http://13.49.68.169
+ */
+export const API_BASE_URL = (
+  process.env.EXPO_PUBLIC_API_BASE_URL ?? 'http://13.49.68.169'
+).replace(/\/+$/, '');
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Hôtes http:// toujours acceptés, même quand `ALLOW_LOCAL_DEV_SENDING_LINK` est false :
+ * l'instance en ligne de référence peut être servie en clair (IP sans TLS).
+ */
+export const TRUSTED_HTTP_HOSTS: ReadonlySet<string> = new Set(
+  [process.env.EXPO_PUBLIC_ALLOWED_HTTP_HOSTS, hostOf(API_BASE_URL)]
+    .filter((value): value is string => Boolean(value))
+    .flatMap((value) => value.split(',').map((host) => host.trim()).filter(Boolean)),
+);
+
+/**
+ * Réécrit l'origine des liens scannés vers `API_BASE_URL` afin qu'un QR généré
+ * depuis un autre environnement (localhost, IP LAN, domaine de doc) dépose
+ * malgré tout sur l'instance de référence.
+ * Désactiver : EXPO_PUBLIC_FORCE_INGEST_HOST=false
+ */
+export const FORCE_INGEST_HOST =
+  process.env.EXPO_PUBLIC_FORCE_INGEST_HOST !== 'false';
+
 /** Intervalle par défaut entre deux envois groupés (tous paramètres actifs). */
 export const DEFAULT_TRANSMISSION_INTERVAL_SECONDS = 30;
 

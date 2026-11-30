@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { SimulatedBadge, SIMULATED_BADGE_HINT } from '@/components/common/SimulatedBadge';
 import { SparklineChart } from '@/components/dashboard/SparklineChart';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -12,6 +13,7 @@ import { borderRadius, colors, spacing, typography } from '@/constants/theme';
 import { useAppStore } from '@/store/appStore';
 import { useSensorStore } from '@/store/sensorStore';
 import { formatRelativeTime, formatSensorValue } from '@/utils/formatters';
+import { isSimulatedSensor } from '@/utils/simulationStatus';
 
 type Freshness = 'fresh' | 'stale' | 'none';
 
@@ -69,7 +71,7 @@ export default function SensorDetailScreen() {
   const timestamp = reading?.timestamp ?? sensor.lastReadTime;
   const sparkline = sparklineData.get(sensor.id) ?? [];
   const parametreId = parameterMappings.get(sensor.id) ?? '—';
-  const isSimulated = Boolean(sensor.isCustom) || Boolean(sensor.simulationConfig?.enabled);
+  const isSimulated = isSimulatedSensor(sensor);
   const freshness = getFreshness(timestamp, transmissionIntervalSeconds);
   const displayValue = value != null ? formatSensorValue(value, sensor.type, sensor.unit) : '—';
 
@@ -86,14 +88,14 @@ export default function SensorDetailScreen() {
 
         <View style={styles.badges}>
           <Badge label={SENSOR_TYPE_LABELS[sensor.type]} variant="primary" />
-          {isSimulated ? (
-            <Badge label={sensor.isCustom ? 'FICTIF' : 'SIM'} variant="pause" />
-          ) : null}
+          {isSimulated ? <SimulatedBadge /> : null}
           <Badge
             label={sensor.enabled ? 'Actif' : 'Inactif'}
             variant={sensor.enabled ? 'success' : 'neutral'}
           />
         </View>
+
+        {isSimulated ? <Text style={styles.simulatedHint}>{SIMULATED_BADGE_HINT}</Text> : null}
       </Card>
 
       <Card padding="md" style={styles.section}>
@@ -195,6 +197,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.sm,
+  },
+  simulatedHint: {
+    marginTop: spacing.sm,
+    fontSize: typography.fontSize.xs,
+    fontStyle: 'italic',
+    color: colors.error,
   },
   section: {
     marginTop: spacing.sm,

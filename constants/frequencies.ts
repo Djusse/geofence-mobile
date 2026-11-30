@@ -19,6 +19,23 @@ export const DEVICE_TRANSMISSION_FREQUENCIES = DEFAULT_FREQUENCIES.filter((optio
   [5, 10, 30, 60, 300, 900].includes(option.value),
 );
 
+/**
+ * Retourne les options à afficher dans le picker en s'assurant que la valeur
+ * courante est toujours présente, même si elle a été imposée par QR et ne
+ * figure pas dans la liste standard.
+ */
+export function getPickerOptions(
+  baseOptions: FrequencyOption[],
+  currentValue: number,
+): FrequencyOption[] {
+  const alreadyPresent = baseOptions.some((o) => o.value === currentValue);
+  if (alreadyPresent) return baseOptions;
+  return [
+    ...baseOptions,
+    { label: `${currentValue} s`, value: currentValue, usage: 'Imposé par le dispositif' },
+  ].sort((a, b) => a.value - b.value);
+}
+
 export function getFrequencyLabel(seconds: number): string {
   return DEFAULT_FREQUENCIES.find((option) => option.value === seconds)?.label ?? `${seconds}s`;
 }

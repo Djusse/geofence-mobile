@@ -223,8 +223,6 @@ export default function DashboardScreen() {
       ) : (
         activeSensors.map((sensor) => {
           const reading = values.get(sensor.id);
-          const isSimulated =
-            Boolean(sensor.isCustom) || Boolean(sensor.simulationConfig?.enabled);
           return (
             <ValueDisplay
               key={sensor.id}
@@ -232,7 +230,6 @@ export default function DashboardScreen() {
               value={reading?.value ?? sensor.lastValue}
               timestamp={reading?.timestamp ?? sensor.lastReadTime}
               sparklineData={sparklineData.get(sensor.id) ?? []}
-              isSimulated={isSimulated}
               onPress={() => router.push(`/sensor/${sensor.id}` as Href)}
             />
           );

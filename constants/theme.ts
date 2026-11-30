@@ -1,40 +1,54 @@
 import type { TextStyle, ViewStyle } from 'react-native';
 
-/** Thème lumineux — noir & bleu */
+/**
+ * Thème lumineux — charte Geofence : blanc, bleu nuit et orange.
+ * Aligné sur la palette web (`MARKETING` de geofence-frontend) :
+ * bleu nuit #061939, orange #f35704.
+ */
 export const colors = {
-  primary: '#2563EB',
-  primaryHover: '#1D4ED8',
-  primaryLight: '#3B82F6',
-  primaryDark: '#1E3A8A',
-  primaryPale: '#DBEAFE',
-  primaryUltraLight: '#EFF6FF',
+  /** Bleu nuit — couleur principale (fonds, titres, boutons pleins). */
+  primary: '#061939',
+  primaryHover: '#0a2854',
+  primaryLight: '#0d2a52',
+  /** Dérivé sombre du bleu nuit, utilisé pour les ombres. */
+  primaryDark: '#04122b',
+  /** Teinte orange claire, pour les fonds de sélection. */
+  primaryPale: '#fde8dc',
+  primaryUltraLight: '#fff5ee',
 
-  ink: '#0F172A',
-  inkSecondary: '#1E293B',
+  /** Orange charte — accent, mise en avant, succès. */
+  accent: '#f35704',
+  accentHover: '#e04e03',
+  accentLight: '#fde8dc',
+  accentUltraLight: '#fff5ee',
+  accentMuted: 'rgba(243, 87, 4, 0.12)',
+
+  night: '#061939',
+  nightHover: '#0a2854',
+
+  ink: '#061939',
+  inkSecondary: '#0d2a52',
   inkMuted: '#475569',
   inkDisabled: '#94A3B8',
 
   white: '#FFFFFF',
-  surface: '#F8FAFC',
+  surface: '#f7f9fc',
   surfaceElevated: '#FFFFFF',
   border: '#E2E8F0',
-  borderFocus: '#2563EB',
+  borderFocus: '#f35704',
 
-  success: '#059669',
-  successLight: '#D1FAE5',
+  /** Le web utilise l'orange charte comme couleur de succès (`--gf-success`). */
+  success: '#f35704',
+  successLight: '#fde8dc',
   error: '#DC2626',
   errorLight: '#FEE2E2',
   warning: '#D97706',
   warningLight: '#FEF3C7',
-  pause: '#7C3AED',
-  pauseLight: '#EDE9FE',
+  pause: '#475569',
+  pauseLight: '#eef2f7',
 
-  gradientStart: '#2563EB',
-  gradientMid: '#3B82F6',
-  gradientEnd: '#1E3A8A',
-
-  overlay: 'rgba(15, 23, 42, 0.45)',
-  shimmer: '#EFF6FF',
+  overlay: 'rgba(6, 25, 57, 0.45)',
+  shimmer: '#fff5ee',
 } as const;
 
 export type ThemeColors = typeof colors;

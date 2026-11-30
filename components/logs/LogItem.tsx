@@ -4,11 +4,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Swipeable } from 'react-native-gesture-handler';
 import Animated, { FadeInDown, FadeOutUp } from 'react-native-reanimated';
 
+import { SimulatedBadge } from '@/components/common/SimulatedBadge';
 import { JsonViewer } from '@/components/logs/JsonViewer';
 import { Card } from '@/components/ui/Card';
 import { borderRadius, colors, spacing, typography } from '@/constants/theme';
 import type { LogEntry } from '@/types/log.types';
 import { formatDuration, formatLogTimestamp } from '@/utils/formatters';
+import { countSimulatedMeasures } from '@/utils/simulationStatus';
 
 interface LogItemProps {
   log: LogEntry;
@@ -62,6 +64,7 @@ export function LogItem({ log, expanded: expandedProp, onToggle, onDelete }: Log
 
   const httpStyle = getHttpCodeStyle(log.httpCode, log.errorMessage);
   const statusColor = log.status === 'success' ? colors.success : colors.error;
+  const simulatedCount = countSimulatedMeasures(log.payload?.mesures);
 
   const handleToggle = () => {
     if (onToggle) {
@@ -114,7 +117,15 @@ export function LogItem({ log, expanded: expandedProp, onToggle, onDelete }: Log
             <Text style={[styles.httpCode, { color: httpStyle.color }]}>{httpStyle.label}</Text>
           </View>
           <Text style={styles.duration}>{formatDuration(log.duration)}</Text>
+          {simulatedCount > 0 ? <SimulatedBadge style={styles.simulatedBadge} /> : null}
         </View>
+
+        {simulatedCount > 0 ? (
+          <Text style={styles.simulatedSummary}>
+            {simulatedCount} mesure{simulatedCount > 1 ? 's' : ''} simulée
+            {simulatedCount > 1 ? 's' : ''} sur {log.measureCount}
+          </Text>
+        ) : null}
 
         {log.errorMessage ? (
           <Text style={styles.errorMessage}>{log.errorMessage}</Text>
@@ -193,6 +204,15 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.xs,
     color: colors.inkMuted,
     fontFamily: typography.fontFamily.mono,
+  },
+  simulatedBadge: {
+    marginLeft: 'auto',
+  },
+  simulatedSummary: {
+    marginTop: spacing.xs,
+    fontSize: typography.fontSize.xs,
+    fontStyle: 'italic',
+    color: colors.error,
   },
   errorMessage: {
     marginTop: spacing.sm,
