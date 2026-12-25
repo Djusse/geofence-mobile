@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, type Href } from 'expo-router';
 import { useEffect } from 'react';
 import {
@@ -136,12 +135,7 @@ export default function DashboardScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <LinearGradient
-        colors={[colors.gradientStart, colors.gradientMid, colors.gradientEnd]}
-        style={styles.hero}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-      >
+      <View style={styles.hero}>
         <View style={styles.heroTop}>
           <View style={styles.heroBrand}>
             <View style={styles.logoWrap}>
@@ -155,7 +149,7 @@ export default function DashboardScreen() {
           <StatusBadge status={transmissionStatus} size="sm" />
         </View>
         <ConnectionStatus status={networkStatus} size="sm" variant="onDark" />
-      </LinearGradient>
+      </View>
 
       <MockModeBanner />
 
@@ -265,6 +259,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing['2xl'],
   },
   hero: {
+    backgroundColor: colors.primary,
     borderRadius: borderRadius.xl,
     padding: spacing.md,
     marginBottom: spacing.md,
