@@ -2,7 +2,7 @@ import { ExpoConfig, ConfigContext } from 'expo/config';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: 'Geofence Mobile',
+  name: 'Yeofencer Mobile',
   slug: 'geofence-mobile',
   version: '1.0.0',
   orientation: 'portrait',
@@ -14,13 +14,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     bundleIdentifier: 'com.geofence.mobile',
     infoPlist: {
       NSCameraUsageDescription:
-        'Geofence Mobile utilise la caméra pour scanner le QR code du lien d\'envoi.',
+        'Yeofencer Mobile utilise la caméra pour scanner le QR code du lien d\'envoi.',
       NSLocationWhenInUseUsageDescription:
-        'Geofence Mobile utilise votre position pour l\'envoyer à l\'API Geofence.',
+        'Yeofencer Mobile utilise votre position pour l\'envoyer à l\'API Yeofencer.',
       NSLocationAlwaysAndWhenInUseUsageDescription:
-        'Geofence Mobile doit accéder à votre position en arrière-plan pour continuer la transmission.',
+        'Yeofencer Mobile doit accéder à votre position en arrière-plan pour continuer la transmission.',
       NSMotionUsageDescription:
-        'Geofence Mobile utilise l\'accéléromètre pour mesurer l\'accélération du téléphone.',
+        'Yeofencer Mobile utilise l\'accéléromètre pour mesurer l\'accélération du téléphone.',
       UIBackgroundModes: ['location', 'fetch', 'processing'],
     },
   },
@@ -76,14 +76,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'expo-camera',
       {
         cameraPermission:
-          'Geofence Mobile utilise la caméra pour scanner le QR code du lien d\'envoi.',
+          'Yeofencer Mobile utilise la caméra pour scanner le QR code du lien d\'envoi.',
       },
     ],
     [
       'expo-location',
       {
         locationAlwaysAndWhenInUsePermission:
-          'Geofence Mobile doit accéder à votre position en arrière-plan pour continuer la transmission.',
+          'Yeofencer Mobile doit accéder à votre position en arrière-plan pour continuer la transmission.',
         isAndroidBackgroundLocationEnabled: true,
         isIosBackgroundLocationEnabled: true,
       },

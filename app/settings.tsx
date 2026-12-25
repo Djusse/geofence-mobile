@@ -261,7 +261,7 @@ export default function SettingsScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <MockModeBanner />
-      <SectionHeader title="Connexion Geofence" />
+      <SectionHeader title="Connexion Yeofencer" />
       <View style={styles.section}>
         {!isEditingLink ? (
           <>
@@ -428,7 +428,7 @@ export default function SettingsScreen() {
       <View style={styles.section}>
         <Text style={styles.aboutText}>Version {APP_VERSION}</Text>
         <Button
-          title="Documentation Geofence"
+          title="Documentation Yeofencer"
           variant="ghost"
           onPress={() => void WebBrowser.openBrowserAsync('https://geofence.io/docs')}
         />

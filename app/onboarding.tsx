@@ -54,7 +54,7 @@ type OnboardingStep = 'intro' | 'link' | 'parameters';
 const ONBOARDING_STEPS = ['Lien d\'envoi', 'Paramètres'];
 
 const GUIDE_ITEMS = [
-  'Créez un objet dans la plateforme Geofence',
+  'Créez un objet dans la plateforme Yeofencer',
   'Ouvrez la page Appareil et scannez le QR de configuration mobile',
   'Le lien, les UUID et les capteurs seront configurés automatiquement',
 ];
@@ -328,7 +328,7 @@ export default function OnboardingScreen() {
       return;
     }
 
-    showToast('Contenu non reconnu — attendu : QR Geofence ou lien d\'envoi', 'error');
+    showToast('Contenu non reconnu — attendu : QR Yeofencer ou lien d\'envoi', 'error');
     haptics.error();
   };
 
@@ -406,7 +406,7 @@ export default function OnboardingScreen() {
             <Animated.View entering={SlideInRight.duration(350)}>
               <Text style={styles.title}>Mapping des paramètres</Text>
               <Text style={styles.subtitle}>
-                Associez l&apos;UUID de chaque paramètre Geofence au capteur correspondant.
+                Associez l&apos;UUID de chaque paramètre Yeofencer au capteur correspondant.
                 {MOCK_CONNECTIVITY_TEST
                   ? ' En mode simulation, des IDs par défaut seront générés automatiquement.'
                   : ' Les UUID sont visibles dans la plateforme web (page objet → paramètres).'}
@@ -462,7 +462,7 @@ export default function OnboardingScreen() {
             <Text style={styles.title}>Lien d&apos;envoi</Text>
             <Text style={styles.subtitle}>
               Scannez le QR de configuration ou complétez le lien fourni par la plateforme
-              Geofence. Le serveur d'ingestion est déjà prérempli.
+              Yeofencer. Le serveur d'ingestion est déjà prérempli.
             </Text>
           </Animated.View>
 
@@ -482,7 +482,7 @@ export default function OnboardingScreen() {
           <View style={styles.linkRow}>
             <View style={styles.linkInput}>
               <Input
-                label="Lien d'envoi Geofence"
+                label="Lien d'envoi Yeofencer"
                 value={link}
                 onChangeText={handleLinkChange}
                 onBlurValidate={commitLink}
@@ -527,7 +527,7 @@ export default function OnboardingScreen() {
 
           {isLinkValid ? (
             <Badge
-              label={MOCK_CONNECTIVITY_TEST ? 'Format URL valide' : 'Lien Geofence valide'}
+              label={MOCK_CONNECTIVITY_TEST ? 'Format URL valide' : 'Lien Yeofencer valide'}
               variant="success"
               style={styles.validationBadge}
             />

@@ -4,7 +4,7 @@ Ce guide complète l’alignement des phases 1–2 (ping `/v1`, URL canonique, f
 
 ## Prérequis
 
-- API Geofence démarrée (`./start.sh` dans `geofence-api/`)
+- API Yeofencer démarrée (`./start.sh` dans `geofence-api/`)
 - Frontend web (optionnel, pour copier l’URL depuis la page Appareil)
 - App mobile Expo (`npx expo start` dans `geofence-mobile/`)
 - **Sans mock** : ne pas définir `EXPO_PUBLIC_MOCK_CONNECTIVITY=true`
@@ -120,7 +120,7 @@ Spec partagée (Phase 0) :
 
 | Côté | Fichier |
 |------|---------|
-| Web (génération) | `Geofence Frontend/src/lib/mobile-qr-config.ts` |
+| Web (génération) | `Yeofencer Frontend/src/lib/mobile-qr-config.ts` |
 | Mobile (parsing) | `geofence-mobile/utils/mobileQrConfigParser.ts` |
 | Mobile (application) | `geofence-mobile/services/config/applyMobileQrConfig.ts` |
 
@@ -189,7 +189,7 @@ Scénario de référence pour valider le parcours complet web → scan → trans
 ### Préparation web
 
 - [ ] API démarrée (`./start.sh` dans `geofence-api/`)
-- [ ] Frontend démarré (`npm run dev` dans `Geofence Frontend/`)
+- [ ] Frontend démarré (`npm run dev` dans `Yeofencer Frontend/`)
 - [ ] Compte particulier connecté au dashboard
 - [ ] Objet créé avec **3 paramètres actifs** :
 
@@ -272,7 +272,7 @@ Parcours **utilisateur final plateforme** (distinct du particulier dashboard §7
 
 - [ ] API + template plateforme avec hints mobile (optionnel : `capteurMobileId`, `valeursAutorisees`)
 - [ ] Clé API plateforme (`gf_org_…`)
-- [ ] App mobile Geofence (`EXPO_PUBLIC_ALLOW_LOCAL_DEV_LINK=true` en local)
+- [ ] App mobile Yeofencer (`EXPO_PUBLIC_ALLOW_LOCAL_DEV_LINK=true` en local)
 
 ### Étape A — Instanciation (backend plateforme)
 
@@ -323,7 +323,7 @@ CONFIG=$(echo "$RESP_BODY" | jq -c '.configurationMobile')
 
 - [ ] Payload JSON < 2 Ko (sinon fallback lien seul côté web particulier — côté B2B vous contrôlez la taille)
 
-### Étape C — Scan / collage dans l'app Geofence
+### Étape C — Scan / collage dans l'app Yeofencer
 
 - [ ] Onboarding → **Scanner QR code** ou **Coller** le JSON `configurationMobile`
 - [ ] Toast import : catalogue + fictifs configurés

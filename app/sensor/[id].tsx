@@ -132,7 +132,7 @@ export default function SensorDetailScreen() {
           <Text style={styles.configValue}>{getFrequencyLabel(transmissionIntervalSeconds)}</Text>
         </View>
         <View style={styles.configRow}>
-          <Text style={styles.configLabel}>ID paramètre Geofence</Text>
+          <Text style={styles.configLabel}>ID paramètre Yeofencer</Text>
           <Text style={[styles.configValue, styles.mono]}>{parametreId}</Text>
         </View>
         <View style={styles.configRow}>

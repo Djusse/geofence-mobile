@@ -25,7 +25,7 @@ export async function configureNotifications(): Promise<void> {
 
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(ERROR_CHANNEL_ID, {
-      name: 'Erreurs Geofence',
+      name: 'Erreurs Yeofencer',
       importance: Notifications.AndroidImportance.HIGH,
       sound: 'default',
       vibrationPattern: [0, 250, 250, 250],
@@ -44,7 +44,7 @@ export async function sendErrorNotification(
 
   await Notifications.scheduleNotificationAsync({
     content: {
-      title: 'Geofence - Erreur d\'envoi',
+      title: 'Yeofencer - Erreur d\'envoi',
       body: `${errorType} — ${timestamp.toLocaleString('fr-FR')}`,
       sound: 'default',
       data: { screen: 'logs' },

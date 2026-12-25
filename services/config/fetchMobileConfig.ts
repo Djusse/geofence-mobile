@@ -136,7 +136,7 @@ export async function fetchMobileConfig(url: string): Promise<FetchMobileConfigR
   if (!body) {
     return {
       success: false,
-      error: "Réponse de configuration invalide : la plateforme n'a pas renvoyé un payload Geofence v1.",
+      error: "Réponse de configuration invalide : la plateforme n'a pas renvoyé un payload Yeofencer v1.",
     };
   }
 
@@ -155,7 +155,7 @@ export async function fetchMobileConfig(url: string): Promise<FetchMobileConfigR
   if (!payload) {
     return {
       success: false,
-      error: "Configuration illisible : le payload renvoyé par la plateforme n'est pas un Geofence v1 valide.",
+      error: "Configuration illisible : le payload renvoyé par la plateforme n'est pas un Yeofencer v1 valide.",
     };
   }
 

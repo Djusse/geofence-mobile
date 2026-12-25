@@ -7,9 +7,9 @@ import { Logo } from '@/components/ui/Logo';
 import { borderRadius, colors, spacing, typography } from '@/constants/theme';
 import { haptics } from '@/utils/haptics';
 
-const APP_NAME = 'Geofence';
+const APP_NAME = 'Yeofencer';
 const APP_TAGLINE =
-  'Transformez votre smartphone en capteur IoT et envoyez vos mesures à la plateforme Geofence.';
+  'Transformez votre smartphone en capteur IoT et envoyez vos mesures à la plateforme Yeofencer.';
 
 interface OnboardingIntroProps {
   onContinue: () => void;

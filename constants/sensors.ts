@@ -161,7 +161,7 @@ export function buildCustomSensor(input: CreateCustomSensorInput): SensorConfig 
   return {
     id: createCustomSensorId(),
     name: input.name.trim(),
-    description: 'Capteur fictif — données simulées vers Geofence',
+    description: 'Capteur fictif — données simulées vers Yeofencer',
     icon: getIconForSensorType(input.type),
     type: input.type,
     unit: input.unit?.trim() || undefined,

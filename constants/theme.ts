@@ -1,7 +1,7 @@
 import type { TextStyle, ViewStyle } from 'react-native';
 
 /**
- * Thème lumineux — charte Geofence : blanc, bleu nuit et orange.
+ * Thème lumineux — charte Yeofencer : blanc, bleu nuit et orange.
  * Aligné sur la palette web (`MARKETING` de geofence-frontend) :
  * bleu nuit #061939, orange #f35704.
  */
