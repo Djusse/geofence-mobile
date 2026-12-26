@@ -14,7 +14,7 @@ const HEX = 'M388 318 L388 370 L232 460 L76 370 L76 190 L232 100 L244 107';
 
 export function Logo({ size = 48, color = colors.primaryDark }: LogoProps) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 512 512" accessibilityLabel="Yeofencer">
+    <Svg width={size} height={size} viewBox="0 0 512 512" accessibilityLabel="Yowfencer">
       <Mask id="yf-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
         <Rect width="512" height="512" fill="white" />
         <Path d={PIN} fill="black" stroke="black" strokeWidth={28} />

@@ -2,7 +2,7 @@ import { ExpoConfig, ConfigContext } from 'expo/config';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: 'Yeofencer Mobile',
+  name: 'Yowfencer Mobile',
   slug: 'geofence-mobile',
   version: '1.0.0',
   orientation: 'portrait',
@@ -14,13 +14,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     bundleIdentifier: 'com.geofence.mobile',
     infoPlist: {
       NSCameraUsageDescription:
-        'Yeofencer Mobile utilise la caméra pour scanner le QR code du lien d\'envoi.',
+        'Yowfencer Mobile utilise la caméra pour scanner le QR code du lien d\'envoi.',
       NSLocationWhenInUseUsageDescription:
-        'Yeofencer Mobile utilise votre position pour l\'envoyer à l\'API Yeofencer.',
+        'Yowfencer Mobile utilise votre position pour l\'envoyer à l\'API Yowfencer.',
       NSLocationAlwaysAndWhenInUseUsageDescription:
-        'Yeofencer Mobile doit accéder à votre position en arrière-plan pour continuer la transmission.',
+        'Yowfencer Mobile doit accéder à votre position en arrière-plan pour continuer la transmission.',
       NSMotionUsageDescription:
-        'Yeofencer Mobile utilise l\'accéléromètre pour mesurer l\'accélération du téléphone.',
+        'Yowfencer Mobile utilise l\'accéléromètre pour mesurer l\'accélération du téléphone.',
       UIBackgroundModes: ['location', 'fetch', 'processing'],
     },
   },
@@ -76,14 +76,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'expo-camera',
       {
         cameraPermission:
-          'Yeofencer Mobile utilise la caméra pour scanner le QR code du lien d\'envoi.',
+          'Yowfencer Mobile utilise la caméra pour scanner le QR code du lien d\'envoi.',
       },
     ],
     [
       'expo-location',
       {
         locationAlwaysAndWhenInUsePermission:
-          'Yeofencer Mobile doit accéder à votre position en arrière-plan pour continuer la transmission.',
+          'Yowfencer Mobile doit accéder à votre position en arrière-plan pour continuer la transmission.',
         isAndroidBackgroundLocationEnabled: true,
         isIosBackgroundLocationEnabled: true,
       },

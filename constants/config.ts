@@ -32,7 +32,7 @@ export const ALLOW_LOCAL_DEV_SENDING_LINK =
   process.env.EXPO_PUBLIC_ALLOW_LOCAL_DEV_LINK !== 'false';
 
 /**
- * Origine de l'instance Yeofencer en ligne où le mobile dépose les mesures.
+ * Origine de l'instance Yowfencer en ligne où le mobile dépose les mesures.
  * Surchargeable au build : EXPO_PUBLIC_API_BASE_URL=http://13.49.68.169
  */
 export const API_BASE_URL = (

@@ -284,7 +284,7 @@ export function SensorCard({
           {sensor.enabled ? (
             <View style={styles.expanded}>
               <Input
-                label="ID paramètre Yeofencer"
+                label="ID paramètre Yowfencer"
                 value={parameterId}
                 onChangeText={(text) => onParameterIdChange(sensor.id, text)}
                 placeholder="ex. param_position"

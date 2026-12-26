@@ -170,7 +170,7 @@ export function CreateFictiveSensorModal({
           <ScrollView contentContainerStyle={styles.content}>
             <Text style={styles.title}>Nouveau capteur fictif</Text>
             <Text style={styles.subtitle}>
-              Génère des données simulées et les envoie à Yeofencer via l'ID paramètre.
+              Génère des données simulées et les envoie à Yowfencer via l'ID paramètre.
             </Text>
 
             <Input
@@ -184,7 +184,7 @@ export function CreateFictiveSensorModal({
               error={fieldErrors.name}
             />
             <Input
-              label="ID paramètre Yeofencer"
+              label="ID paramètre Yowfencer"
               value={parametreId}
               onChangeText={(text) => {
                 setParametreId(text);

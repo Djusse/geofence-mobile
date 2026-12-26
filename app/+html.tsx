@@ -29,7 +29,7 @@ export default function Root({ children }: { children: ReactNode }) {
 }
 
 /**
- * Charte Yeofencer : fond blanc dans les deux schémas, afin d'éviter un flash
+ * Charte Yowfencer : fond blanc dans les deux schémas, afin d'éviter un flash
  * noir avant l'hydratation du thème (l'app ne propose pas de mode sombre).
  */
 const responsiveBackground = `

@@ -36,7 +36,7 @@ export function QrLinkScannerModal({ visible, onClose, onScan }: QrLinkScannerMo
         <View style={styles.header}>
           <Text style={styles.title}>Scanner le QR code</Text>
           <Text style={styles.subtitle}>
-            Pointez la caméra vers le QR code affiché sur la page Appareil Yeofencer.
+            Pointez la caméra vers le QR code affiché sur la page Appareil Yowfencer.
           </Text>
         </View>
 

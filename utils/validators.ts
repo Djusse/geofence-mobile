@@ -85,7 +85,7 @@ export function validateParameterId(id: unknown): boolean {
 const UUID_PATTERN =
   /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$/;
 
-/** Valide un UUID de paramètre Yeofencer (requis hors mode mock). */
+/** Valide un UUID de paramètre Yowfencer (requis hors mode mock). */
 export function validateParameterUuid(id: unknown): boolean {
   return isNonEmptyString(id) && UUID_PATTERN.test(id.trim());
 }

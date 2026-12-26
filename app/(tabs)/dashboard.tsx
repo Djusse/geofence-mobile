@@ -142,7 +142,7 @@ export default function DashboardScreen() {
               <Logo size={36} color={colors.white} />
             </View>
             <View>
-              <Text style={styles.heroTitle}>Yeofencer Mobile</Text>
+              <Text style={styles.heroTitle}>Yowfencer Mobile</Text>
               <Text style={styles.heroSubtitle}>Dispositif IoT</Text>
             </View>
           </View>
@@ -235,7 +235,7 @@ export default function DashboardScreen() {
         <EmptyState
           icon="paper-plane-outline"
           title="Aucun envoi effectué"
-          description="Démarrez la transmission pour envoyer des mesures à Yeofencer."
+          description="Démarrez la transmission pour envoyer des mesures à Yowfencer."
           style={styles.emptyStateCompact}
         />
       ) : (
