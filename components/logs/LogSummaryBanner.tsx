@@ -99,5 +99,3 @@ const styles = StyleSheet.create({
     color: colors.success,
   },
 });
-
-export default LogSummaryBanner;

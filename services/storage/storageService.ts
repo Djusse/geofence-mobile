@@ -1,6 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 
-import type { SensorConfig, SimulationConfig, SensorType } from '@/types/sensor.types';
+import type { SimulationConfig, SensorType } from '@/types/sensor.types';
 
 const KEYS = {
   sendingLink: 'geofence_lien_envoi',
@@ -95,10 +95,6 @@ export async function getSendingLink(): Promise<string | null> {
   }
 }
 
-export async function deleteSendingLink(): Promise<void> {
-  await deleteKey(KEYS.sendingLink);
-}
-
 export async function saveParameterMappings(
   mappings: Record<string, string>,
 ): Promise<boolean> {
@@ -141,7 +137,6 @@ export async function clearAll(): Promise<void> {
 export const storageService = {
   saveSendingLink,
   getSendingLink,
-  deleteSendingLink,
   saveParameterMappings,
   getParameterMappings,
   saveSensorConfigs,
@@ -152,5 +147,3 @@ export const storageService = {
   getAppPreferences,
   clearAll,
 };
-
-export default storageService;

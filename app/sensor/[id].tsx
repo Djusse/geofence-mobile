@@ -10,7 +10,7 @@ import { Card } from '@/components/ui/Card';
 import { SensorIcon } from '@/components/ui/AppIcon';
 import { SENSOR_TYPE_LABELS } from '@/constants/sensors';
 import { getFrequencyLabel } from '@/constants/frequencies';
-import { borderRadius, colors, spacing, typography } from '@/constants/theme';
+import { colors, spacing, typography } from '@/constants/theme';
 import { useAppStore } from '@/store/appStore';
 import { useSensorStore } from '@/store/sensorStore';
 import { formatRelativeTime, formatSensorValue } from '@/utils/formatters';

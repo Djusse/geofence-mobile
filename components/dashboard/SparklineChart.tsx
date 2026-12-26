@@ -102,5 +102,3 @@ export function SparklineChart({
     </Svg>
   );
 }
-
-export default SparklineChart;

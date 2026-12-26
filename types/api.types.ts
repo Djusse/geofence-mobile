@@ -37,18 +37,6 @@ export interface RequeteIngestionMesureV1 {
   metadonnees?: Record<string, unknown>;
 }
 
-export interface ReponseIngestionMesureV1 {
-  accepte: boolean;
-  mesureId?: string;
-  alertesDeclenchees?: number;
-}
-
-export interface RequeteIngestionLotV1 {
-  mesures: Array<Omit<RequeteIngestionMesureV1, 'metadonnees'> & {
-    metadonnees?: Record<string, unknown>;
-  }>;
-}
-
 export interface ReponseIngestionLotV1 {
   accepte: number;
   alertesDeclenchees: number;

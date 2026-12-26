@@ -40,5 +40,3 @@ const styles = StyleSheet.create({
     lineHeight: typography.fontSize.xs * typography.lineHeight.normal,
   },
 });
-
-export default MockModeBanner;

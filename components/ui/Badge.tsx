@@ -58,5 +58,3 @@ const styles = StyleSheet.create({
     letterSpacing: 0.4,
   },
 });
-
-export default Badge;

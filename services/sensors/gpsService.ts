@@ -103,21 +103,3 @@ export async function readHeading(): Promise<number | null> {
 
   return location.coords.heading;
 }
-
-export function clearGpsCache(): void {
-  cachedLocation = null;
-  cacheTimestamp = 0;
-}
-
-export const gpsService = {
-  transformGPSValue,
-  convertSpeedToKmh,
-  isGpsAvailable,
-  readPosition,
-  readSpeed,
-  readAltitude,
-  readHeading,
-  clearGpsCache,
-};
-
-export default gpsService;

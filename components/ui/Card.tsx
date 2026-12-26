@@ -37,5 +37,3 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
 });
-
-export default Card;

@@ -54,11 +54,3 @@ export async function probeAllCatalogSensors(): Promise<Record<string, boolean>>
   );
   return Object.fromEntries(entries);
 }
-
-export const sensorAvailabilityService = {
-  probeSensorAvailability,
-  probeAllCatalogSensors,
-  GPS_SENSOR_IDS,
-};
-
-export default sensorAvailabilityService;

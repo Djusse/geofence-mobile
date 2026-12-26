@@ -96,5 +96,3 @@ const styles = StyleSheet.create({
     marginTop: 13,
   },
 });
-
-export default StepIndicator;

@@ -61,5 +61,3 @@ export function useSensors() {
     return () => clearInterval(intervalId);
   }, [isTransmitting, activeSensorIds, transmissionIntervalSeconds]);
 }
-
-export default useSensors;

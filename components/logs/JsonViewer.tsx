@@ -110,5 +110,3 @@ const styles = StyleSheet.create({
     color: colors.inkSecondary,
   },
 });
-
-export default JsonViewer;

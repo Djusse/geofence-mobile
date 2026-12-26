@@ -5,7 +5,6 @@ import { SensorCard } from '@/components/sensors/SensorCard';
 import { EmptyState } from '@/components/common/EmptyState';
 import { MockModeBanner } from '@/components/common/MockModeBanner';
 import { colors, spacing, typography } from '@/constants/theme';
-import { useAppStore } from '@/store/appStore';
 import { useSensorStore } from '@/store/sensorStore';
 import type { SensorConfig } from '@/types/sensor.types';
 
@@ -13,8 +12,6 @@ export default function SensorsScreen() {
   const sensors = useSensorStore((state) => state.sensors);
   const parameterMappings = useSensorStore((state) => state.parameterMappings);
   const setSimulationConfig = useSensorStore((state) => state.setSimulationConfig);
-
-  const isTransmitting = useAppStore((state) => state.isTransmitting);
 
   // Seuls les capteurs actifs (enabled) sont affichés — les capteurs inactifs
   // n'ont pas leur place ici, l'utilisateur ne les a pas configurés.

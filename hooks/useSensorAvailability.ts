@@ -19,5 +19,3 @@ export function useSensorAvailability() {
     return () => subscription.remove();
   }, [refresh]);
 }
-
-export default useSensorAvailability;

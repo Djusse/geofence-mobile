@@ -122,20 +122,6 @@ const SENSOR_CATALOG_TEMPLATE: Omit<SensorConfig, 'lastValue' | 'lastReadTime'>[
 export const SENSOR_CATALOG: ReadonlyArray<Omit<SensorConfig, 'lastValue' | 'lastReadTime'>> =
   SENSOR_CATALOG_TEMPLATE;
 
-export const SENSOR_CATEGORY_ORDER = [
-  'custom',
-  'location',
-  'motion',
-  'system',
-] as const;
-
-export const SENSOR_CATEGORY_LABELS: Record<(typeof SENSOR_CATEGORY_ORDER)[number], string> = {
-  get custom() { return tr("Capteurs fictifs"); },
-  location: 'Localisation',
-  motion: 'Mouvement',
-  get system() { return tr("Système"); },
-};
-
 export const CUSTOM_SENSOR_FREQUENCY_OPTIONS = [5, 10, 30, 60, 300] as const;
 
 export const SENSOR_TYPE_LABELS: Record<SensorConfig['type'], string> = {
@@ -151,10 +137,6 @@ export function createDefaultSensors(): SensorConfig[] {
 
 export function getSensorById(id: string): Omit<SensorConfig, 'lastValue' | 'lastReadTime'> | undefined {
   return SENSOR_CATALOG.find((sensor) => sensor.id === id);
-}
-
-export function getSensorsByCategory(category: SensorConfig['category']): typeof SENSOR_CATALOG {
-  return SENSOR_CATALOG.filter((sensor) => sensor.category === category);
 }
 
 export function buildCustomSensor(input: CreateCustomSensorInput): SensorConfig {

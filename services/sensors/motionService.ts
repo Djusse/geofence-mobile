@@ -1,4 +1,4 @@
-import { Accelerometer, Gyroscope, Magnetometer } from 'expo-sensors';
+import { Accelerometer } from 'expo-sensors';
 
 import { GRAVITY_MS2, readDeviceSensorOnce } from './sensorReader';
 
@@ -18,30 +18,3 @@ export async function readAccelerometer(): Promise<number | null> {
 
   return calculateAccelMagnitude(reading, true);
 }
-
-export async function readGyroscope(): Promise<{ x: number; y: number; z: number } | null> {
-  const reading = await readDeviceSensorOnce(Gyroscope);
-  if (!reading) {
-    return null;
-  }
-
-  return { x: reading.x, y: reading.y, z: reading.z };
-}
-
-export async function readMagnetometer(): Promise<{ x: number; y: number; z: number } | null> {
-  const reading = await readDeviceSensorOnce(Magnetometer);
-  if (!reading) {
-    return null;
-  }
-
-  return { x: reading.x, y: reading.y, z: reading.z };
-}
-
-export const motionService = {
-  calculateAccelMagnitude,
-  readAccelerometer,
-  readGyroscope,
-  readMagnetometer,
-};
-
-export default motionService;

@@ -35,10 +35,3 @@ export interface BatchSendResult extends SendResult {
   successCount: number;
   sentSensorIds: string[];
 }
-
-export interface AppStatus {
-  transmissionStatus: TransmissionStatus;
-  networkStatus: NetworkStatus;
-  activeSensorCount: number;
-  totalSensorCount: number;
-}

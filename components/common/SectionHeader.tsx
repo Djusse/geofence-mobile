@@ -35,5 +35,3 @@ const styles = StyleSheet.create({
     backgroundColor: colors.border,
   },
 });
-
-export default SectionHeader;

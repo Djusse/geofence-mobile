@@ -92,5 +92,3 @@ export function useLocation() {
     };
   }, [enabledGps]);
 }
-
-export default useLocation;

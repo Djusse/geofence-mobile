@@ -25,5 +25,3 @@ interface SimulatedBadgeProps {
 export function SimulatedBadge({ style }: SimulatedBadgeProps) {
   return <Badge label={tr(SIMULATED_BADGE_LABEL)} variant="error" style={style} />;
 }
-
-export default SimulatedBadge;

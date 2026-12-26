@@ -93,5 +93,3 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.medium,
   },
 });
-
-export default ToastHost;

@@ -1,5 +1,5 @@
 import { tr } from '@/i18n';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import * as Network from 'expo-network';
 
 import { mapNetworkStateToStatus } from '@/services/sensors/systemService';
@@ -61,5 +61,3 @@ export function useSendData() {
     };
   }, [isTransmitting, transmissionIntervalSeconds]);
 }
-
-export default useSendData;

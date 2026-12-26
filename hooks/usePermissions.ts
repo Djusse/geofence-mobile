@@ -102,5 +102,3 @@ export function usePermissions() {
     requestNotificationPermission,
   };
 }
-
-export default usePermissions;

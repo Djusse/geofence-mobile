@@ -51,8 +51,6 @@ export const colors = {
   shimmer: '#fff5ee',
 } as const;
 
-export type ThemeColors = typeof colors;
-
 export const typography = {
   fontFamily: {
     regular: 'System',
@@ -122,13 +120,3 @@ export const shadows = {
     elevation: 6,
   },
 } satisfies Record<string, ViewStyle>;
-
-export const theme = {
-  colors,
-  typography,
-  spacing,
-  borderRadius,
-  shadows,
-} as const;
-
-export type Theme = typeof theme;

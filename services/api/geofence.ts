@@ -245,7 +245,4 @@ export function buildAppareilInfo() {
 export const geofenceApi = {
   sendBatch,
   testConnectivity,
-  buildAppareilInfo,
 };
-
-export default geofenceApi;

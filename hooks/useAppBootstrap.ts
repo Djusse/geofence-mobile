@@ -29,5 +29,3 @@ export function useAppBootstrap(): boolean {
 
   return ready;
 }
-
-export default useAppBootstrap;

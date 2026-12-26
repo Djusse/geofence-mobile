@@ -4,7 +4,6 @@ jest.mock('expo-location');
 jest.mock('expo-sensors');
 jest.mock('expo-battery');
 jest.mock('expo-network');
-jest.mock('expo-brightness');
 jest.mock('expo-secure-store');
 jest.mock('expo-task-manager');
 jest.mock('expo-background-fetch');

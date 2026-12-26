@@ -29,5 +29,3 @@ export function Logo({ size = 48, color = colors.primaryDark }: LogoProps) {
     </Svg>
   );
 }
-
-export default Logo;

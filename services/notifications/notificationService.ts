@@ -1,10 +1,7 @@
 import { intlLocale, tr } from '@/i18n';
 import { Platform } from 'react-native';
 
-import {
-  areNotificationsSupported,
-  loadNotificationsModule,
-} from '@/utils/notificationsSupport';
+import { loadNotificationsModule } from '@/utils/notificationsSupport';
 
 export const ERROR_CHANNEL_ID = 'geofence-errors';
 
@@ -80,12 +77,3 @@ export async function setupNotificationNavigation(
 
   return () => subscription.remove();
 }
-
-export const notificationService = {
-  areNotificationsSupported,
-  configureNotifications,
-  sendErrorNotification,
-  setupNotificationNavigation,
-};
-
-export default notificationService;

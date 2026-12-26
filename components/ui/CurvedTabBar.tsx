@@ -65,7 +65,6 @@ export function CurvedTabBar({ state, descriptors, navigation }: BottomTabBarPro
   const activeOptions = descriptors[activeRoute.key].options;
   const activeBadge = activeOptions.tabBarBadge;
   const activeIcons = TAB_ICONS[activeRoute.name] ?? TAB_ICONS.dashboard;
-  const activeTitle = (activeOptions.title ?? activeRoute.name) as string;
 
   const animatedActiveCircleStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: centerX.value - ACTIVE_CIRCLE / 2 }],

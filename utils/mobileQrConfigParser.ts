@@ -468,7 +468,3 @@ export function parseScannedQrContent(raw: string): ParsedQrContent {
 
   return { kind: 'invalid', raw: trimmed, reason: tr("QR non reconnu") };
 }
-
-export function isMobileQrConfigPayload(value: unknown): value is MobileQrConfigPayload {
-  return parseConfigPayload(value) !== null;
-}

@@ -194,5 +194,3 @@ const styles = StyleSheet.create({
     color: colors.warning,
   },
 });
-
-export default QrImportRecapCard;

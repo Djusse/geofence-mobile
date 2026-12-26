@@ -88,24 +88,6 @@ export async function readSensor(sensor: SensorConfig): Promise<SensorValue | nu
   }
 }
 
-export async function collectAllActiveSensors(
-  sensors: SensorConfig[],
-): Promise<SensorValue[]> {
-  const activeSensors = sensors.filter((sensor) => sensor.enabled);
-
-  const results = await Promise.allSettled(
-    activeSensors.map((sensor) => readSensor(sensor)),
-  );
-
-  return results
-    .filter(
-      (result): result is PromiseFulfilledResult<SensorValue | null> =>
-        result.status === 'fulfilled',
-    )
-    .map((result) => result.value)
-    .filter((value): value is SensorValue => value !== null);
-}
-
 export interface BatchMeasureInput {
   sensor: SensorConfig;
   value: SensorValue;
@@ -135,13 +117,3 @@ export function buildBatchPayload(
     }),
   };
 }
-
-export const sensorService = {
-  shouldIncludeSensor,
-  generateSimulatedValue,
-  readSensor,
-  collectAllActiveSensors,
-  buildBatchPayload,
-};
-
-export default sensorService;

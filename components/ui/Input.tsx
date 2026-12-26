@@ -112,5 +112,3 @@ const styles = StyleSheet.create({
     color: colors.error,
   },
 });
-
-export default Input;

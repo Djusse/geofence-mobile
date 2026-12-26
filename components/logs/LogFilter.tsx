@@ -111,5 +111,3 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
 });
-
-export default LogFilter;

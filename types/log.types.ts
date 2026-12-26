@@ -16,8 +16,3 @@ export interface LogEntry {
   alertesDeclenchees?: number;
   payload?: GeofenceBatchRequest;
 }
-
-export interface LogState {
-  logs: LogEntry[];
-  maxLogs: number;
-}

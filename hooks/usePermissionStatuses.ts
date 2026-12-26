@@ -40,5 +40,3 @@ export function usePermissionStatuses() {
 
   return { statuses, refresh, isRefreshing };
 }
-
-export default usePermissionStatuses;

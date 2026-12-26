@@ -35,7 +35,7 @@ export function useBackgroundTask() {
     setLastError(null);
 
     const { networkStatus } = useAppStore.getState();
-    const { sensors, activeSensorIds } = useSensorStore.getState();
+    const { activeSensorIds } = useSensorStore.getState();
 
     if (!networkStatus.connected) {
       setLastError(tr("Réseau indisponible"));
@@ -94,5 +94,3 @@ export function useBackgroundTask() {
     refreshRegistrationState,
   };
 }
-
-export default useBackgroundTask;

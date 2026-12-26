@@ -128,11 +128,3 @@ export async function runTransmissionCycle(): Promise<BatchSendResult | null> {
 
   return result;
 }
-
-export const transmissionService = {
-  getTransmittableSensors,
-  resetTransmissionTracking,
-  runTransmissionCycle,
-};
-
-export default transmissionService;

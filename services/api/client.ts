@@ -15,5 +15,3 @@ apiClient.interceptors.request.use((config) => {
   config.headers['Accept-Language'] = getLocale();
   return config;
 });
-
-export default apiClient;

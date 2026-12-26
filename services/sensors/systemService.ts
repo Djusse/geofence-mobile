@@ -90,27 +90,3 @@ export function mapNetworkStateToStatus(state: Network.NetworkState): NetworkSta
     label: connected ? type : tr("Hors ligne"),
   };
 }
-
-export async function getCurrentNetworkStatus(): Promise<NetworkStatus> {
-  try {
-    return mapNetworkStateToStatus(await Network.getNetworkStateAsync());
-  } catch {
-    return {
-      connected: false,
-      type: 'AUCUNE',
-      label: tr("Hors ligne"),
-    };
-  }
-}
-
-export const systemService = {
-  mapBatteryState,
-  mapNetworkType,
-  mapNetworkStateToStatus,
-  getCurrentNetworkStatus,
-  readBatteryLevel,
-  readBatteryState,
-  readNetworkType,
-};
-
-export default systemService;

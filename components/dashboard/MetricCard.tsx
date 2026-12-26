@@ -91,5 +91,3 @@ const styles = StyleSheet.create({
     color: colors.inkMuted,
   },
 });
-
-export default MetricCard;

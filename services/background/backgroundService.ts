@@ -74,14 +74,3 @@ export async function unregisterBackgroundTask(): Promise<void> {
     console.error('Failed to unregister background task:', error);
   }
 }
-
-export const backgroundService = {
-  shouldWarnIosBackgroundFrequency,
-  getEffectiveBackgroundInterval,
-  isBackgroundFetchAvailable,
-  isBackgroundTaskRegistered,
-  registerBackgroundTask,
-  unregisterBackgroundTask,
-};
-
-export default backgroundService;
