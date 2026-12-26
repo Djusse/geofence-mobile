@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { useCallback } from 'react';
 import { Alert, Linking, Platform } from 'react-native';
 import { PermissionStatus } from 'expo-modules-core';
@@ -17,13 +18,13 @@ export type { PermissionCheckStatus };
 function showSettingsAlert(title: string, message: string): void {
   Alert.alert(title, message, [
     { text: 'Annuler', style: 'cancel' },
-    { text: 'Ouvrir paramètres', onPress: () => Linking.openSettings() },
+    { text: tr("Ouvrir paramètres"), onPress: () => Linking.openSettings() },
   ]);
 }
 
 async function confirmPermission(message: string): Promise<boolean> {
   return new Promise((resolve) => {
-    Alert.alert('Permission requise', message, [
+    Alert.alert(tr("Permission requise"), message, [
       { text: 'Annuler', style: 'cancel', onPress: () => resolve(false) },
       { text: 'Continuer', onPress: () => resolve(true) },
     ]);
@@ -86,8 +87,8 @@ export function usePermissions() {
     const requested = await Notifications.requestPermissionsAsync();
     if (requested.status !== PermissionStatus.GRANTED) {
       showSettingsAlert(
-        'Notifications refusées',
-        'Activez les notifications dans les paramètres pour recevoir les alertes d\'erreur.',
+        tr("Notifications refusées"),
+        tr("Activez les notifications dans les paramètres pour recevoir les alertes d'erreur."),
       );
       return false;
     }

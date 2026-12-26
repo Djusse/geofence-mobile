@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { create } from 'zustand';
 
 import {
@@ -10,7 +11,7 @@ import type { NetworkStatus } from '@/types/common.types';
 const DEFAULT_NETWORK_STATUS: NetworkStatus = {
   connected: false,
   type: 'AUCUNE',
-  label: 'Hors ligne',
+  get label() { return tr("Hors ligne"); },
 };
 
 interface AppStoreState {
@@ -158,7 +159,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       void import('@/services/notifications/notificationService').then(
         ({ sendErrorNotification }) =>
           sendErrorNotification(
-            message ?? '3 échecs consécutifs détectés. Vérifiez votre connexion.',
+            message ?? tr("3 échecs consécutifs détectés. Vérifiez votre connexion."),
             new Date(),
           ),
       );

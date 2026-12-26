@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import axios from 'axios';
 import { Platform } from 'react-native';
 
@@ -43,14 +44,13 @@ function networkErrorHint(url: string): string {
       /^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[0-1])\.)/.test(parsed.hostname);
     if (parsed.protocol === 'http:' && isPrivateHost) {
       return (
-        'Connexion LAN impossible — vérifiez le même Wi-Fi que le serveur. ' +
-        'En build release, regénérez l\'APK/IPA après mise à jour réseau (HTTP LAN).'
+        tr("Connexion LAN impossible — vérifiez le même Wi-Fi que le serveur. En build release, regénérez l'APK/IPA après mise à jour réseau (HTTP LAN).")
       );
     }
   } catch {
     // ignore
   }
-  return 'Network error - check connection';
+  return tr("Erreur réseau - vérifiez la connexion");
 }
 
 function mapAxiosError(error: unknown, startedAt: number, requestUrl?: string): SendResult {
@@ -60,7 +60,7 @@ function mapAxiosError(error: unknown, startedAt: number, requestUrl?: string): 
         success: false,
         httpCode: 0,
         duration: Date.now() - startedAt,
-        error: 'Request timeout (>10s)',
+        error: tr("Délai d'attente dépassé (>10 s)"),
         category: 'timeout',
       };
     }
@@ -81,12 +81,12 @@ function mapAxiosError(error: unknown, startedAt: number, requestUrl?: string): 
       success: false,
       httpCode: 0,
       duration: Date.now() - startedAt,
-      error: requestUrl ? networkErrorHint(requestUrl) : 'Network error - check connection',
+      error: requestUrl ? networkErrorHint(requestUrl) : tr("Erreur réseau - vérifiez la connexion"),
       category: 'network',
     };
   }
 
-  const message = error instanceof Error ? error.message : 'Unknown error';
+  const message = error instanceof Error ? error.message : tr("Erreur inconnue");
   return {
     success: false,
     httpCode: 0,
@@ -148,7 +148,7 @@ async function sendBatchViaLot(
       success: false,
       httpCode: response.status,
       duration,
-      error: firstFailure ?? 'Échec partiel ou total de l\'envoi',
+      error: firstFailure ?? tr("Échec partiel ou total de l'envoi"),
       category: 'api_error',
       measureCount,
       successCount,
@@ -190,7 +190,7 @@ export async function sendBatch(
       success: false,
       httpCode: 400,
       duration: Date.now() - startedAt,
-      error: `Lien d'envoi invalide. Format attendu : ${CANONICAL_LINK_HINT}`,
+      error: tr("Lien d'envoi invalide. Format attendu : {0}", CANONICAL_LINK_HINT),
       category: 'api_error',
       measureCount,
       successCount: 0,
@@ -210,7 +210,7 @@ export async function testConnectivity(link: string): Promise<SendResult> {
         success: false,
         httpCode: 400,
         duration: 0,
-        error: 'URL HTTPS invalide',
+        error: tr("URL HTTPS invalide"),
         category: 'api_error',
       };
     }
@@ -227,7 +227,7 @@ export async function testConnectivity(link: string): Promise<SendResult> {
       success: false,
       httpCode: 400,
       duration: 0,
-      error: `Format de lien invalide. Attendu : ${CANONICAL_LINK_HINT}`,
+      error: tr("Format de lien invalide. Attendu : {0}", CANONICAL_LINK_HINT),
       category: 'api_error',
     };
   }

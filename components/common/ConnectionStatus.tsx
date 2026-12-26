@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { colors, spacing, typography } from '@/constants/theme';
@@ -22,10 +23,10 @@ function getIndicatorColor(status: NetworkStatus): string {
 
 function getLabel(status: NetworkStatus): string {
   if (!status.connected) {
-    return 'Hors ligne';
+    return tr("Hors ligne");
   }
   if (status.type === 'INCONNUE') {
-    return 'Connexion inconnue';
+    return tr("Connexion inconnue");
   }
   return status.label;
 }

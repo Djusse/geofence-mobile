@@ -3,6 +3,7 @@
  * @see plan.md §3.3
  */
 
+import { tr } from '@/i18n';
 import { API_BASE_URL } from '@/constants/config';
 import { isCanonicalSendingLink, isRewritableIngestHost } from '@/utils/sendingLinkParser';
 
@@ -190,8 +191,8 @@ export function isMobileQrConsumerDispositif(dispositif?: MobileQrDispositif): b
 
 /** Libellés lisibles des types d'appareil (alignés sur les profils web/backend). */
 const DEVICE_KIND_LABELS: Record<string, string> = {
-  mobile_app: 'application mobile',
-  hardware_sensor: 'boîtier / capteur matériel',
+  get mobile_app() { return tr("application mobile"); },
+  get hardware_sensor() { return tr("boîtier / capteur matériel"); },
 };
 
 /**
@@ -204,7 +205,7 @@ export function buildDeviceKindRejectionMessage(rejectedDeviceKind?: string): st
     return null;
   }
   const label = DEVICE_KIND_LABELS[rejectedDeviceKind] ?? rejectedDeviceKind;
-  return `QR non applicable : ce code est destiné à un ${label}, pas à l'application mobile. Demandez un QR « application mobile » à votre administrateur.`;
+  return tr("QR non applicable : ce code est destiné à un {0}, pas à l'application mobile. Demandez un QR « application mobile » à votre administrateur.", label);
 }
 
 function parseValeursPossibles(value: unknown): string[] | undefined {
@@ -426,7 +427,7 @@ export function tryExtractLienEnvoiFromRaw(raw: string): string | null {
 export function parseScannedQrContent(raw: string): ParsedQrContent {
   const trimmed = raw.trim();
   if (!trimmed) {
-    return { kind: 'invalid', raw, reason: 'Contenu QR vide' };
+    return { kind: 'invalid', raw, reason: tr("Contenu QR vide") };
   }
 
   const parsedJson = tryParseJson(trimmed);
@@ -440,7 +441,7 @@ export function parseScannedQrContent(raw: string): ParsedQrContent {
         return {
           kind: 'invalid',
           raw: trimmed,
-          reason: `QR destiné à un autre type d'appareil (${payload.dispositif?.typeAppareil ?? 'inconnu'})`,
+          reason: tr("QR destiné à un autre type d'appareil ({0})", payload.dispositif?.typeAppareil ?? 'inconnu'),
           rejectedDeviceKind: payload.dispositif?.typeAppareil,
         };
       }
@@ -465,7 +466,7 @@ export function parseScannedQrContent(raw: string): ParsedQrContent {
     return { kind: 'link-only', lienEnvoi: trimmed, raw: trimmed };
   }
 
-  return { kind: 'invalid', raw: trimmed, reason: 'QR non reconnu' };
+  return { kind: 'invalid', raw: trimmed, reason: tr("QR non reconnu") };
 }
 
 export function isMobileQrConfigPayload(value: unknown): value is MobileQrConfigPayload {

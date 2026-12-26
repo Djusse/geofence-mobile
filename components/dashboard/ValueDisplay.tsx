@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -89,7 +90,7 @@ export function ValueDisplay({
 
       {sensor.type === 'GEOSPATIAL' && value && typeof value === 'object' && value.type === 'Point' ? (
         <Text style={styles.coordsHint}>
-          Lat {value.coordinates[1].toFixed(4)} · Lng {value.coordinates[0].toFixed(4)}
+          {tr("Lat ")}{value.coordinates[1].toFixed(4)}{tr(" · Lng ")}{value.coordinates[0].toFixed(4)}
         </Text>
       ) : null}
 
@@ -110,7 +111,7 @@ export function ValueDisplay({
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel={`Voir le détail de ${sensor.name}`}
+        accessibilityLabel={tr("Voir le détail de {0}", sensor.name)}
       >
         <Card style={styles.card} padding="md">
           {content}

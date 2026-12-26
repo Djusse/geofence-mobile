@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { borderRadius, colors, spacing, typography } from '@/constants/theme';
@@ -21,28 +22,28 @@ export function LogSummaryBanner({ logs }: LogSummaryBannerProps) {
       <View style={styles.statsRow}>
         <View style={styles.stat}>
           <Text style={styles.statValue}>{total}</Text>
-          <Text style={styles.statLabel}>Total</Text>
+          <Text style={styles.statLabel}>{tr("Total")}</Text>
         </View>
         <View style={styles.divider} />
         <View style={styles.stat}>
           <Text style={[styles.statValue, { color: colors.success }]}>{successRate}%</Text>
-          <Text style={styles.statLabel}>Succès</Text>
+          <Text style={styles.statLabel}>{tr("Succès")}</Text>
         </View>
         <View style={styles.divider} />
         <View style={styles.stat}>
           <Text style={[styles.statValue, errorCount > 0 ? { color: colors.error } : null]}>
             {errorCount}
           </Text>
-          <Text style={styles.statLabel}>Erreurs</Text>
+          <Text style={styles.statLabel}>{tr("Erreurs")}</Text>
         </View>
       </View>
       {lastError ? (
         <Text style={styles.lastError} numberOfLines={2}>
-          Dernière erreur · {formatRelativeTime(lastError.timestamp)}
+          {tr("Dernière erreur · ")}{formatRelativeTime(lastError.timestamp)}
           {lastError.errorMessage ? ` — ${lastError.errorMessage}` : ''}
         </Text>
       ) : (
-        <Text style={styles.lastErrorOk}>Aucune erreur récente</Text>
+        <Text style={styles.lastErrorOk}>{tr("Aucune erreur récente")}</Text>
       )}
     </View>
   );

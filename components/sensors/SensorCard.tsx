@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
@@ -72,7 +73,7 @@ export function SensorCard({
   const lastValueText =
     sensor.lastValue != null
       ? formatSensorValue(sensor.lastValue, sensor.type, sensor.unit)
-      : 'Aucune lecture';
+      : tr("Aucune lecture");
 
   const updateSimulation = (patch: Partial<SimulationConfig>) => {
     onSimulationChange(sensor.id, { ...simulation, ...patch });
@@ -120,7 +121,7 @@ export function SensorCard({
         {sensor.type === 'NUMERIQUE' ? (
           <View style={styles.simulationInputs}>
             <Input
-              label="Valeur min"
+              label={tr("Valeur min")}
               value={String(simulation.min ?? 0)}
               onChangeText={(text) => {
                 const parsed = Number(text);
@@ -130,7 +131,7 @@ export function SensorCard({
               error={numericErrors.min}
             />
             <Input
-              label="Valeur max"
+              label={tr("Valeur max")}
               value={String(simulation.max ?? 100)}
               onChangeText={(text) => {
                 const parsed = Number(text);
@@ -144,7 +145,7 @@ export function SensorCard({
 
         {sensor.type === 'CHAINE' ? (
           <Input
-            label="Valeurs possibles (séparées par virgule)"
+            label={tr("Valeurs possibles (séparées par virgule)")}
             value={(simulation.possibleValues ?? []).join(', ')}
             onChangeText={(text) =>
               updateSimulation({
@@ -154,7 +155,7 @@ export function SensorCard({
                   .filter(Boolean),
               })
             }
-            placeholder="actif, inactif, maintenance"
+            placeholder={tr("actif, inactif, maintenance")}
             autoCapitalize="none"
             autoCorrect={false}
             error={stringError ?? undefined}
@@ -165,14 +166,14 @@ export function SensorCard({
           <View style={styles.simulationInputs}>
             <View style={styles.geoRow}>
               <Input
-                label="Lat min"
+                label={tr("Lat min")}
                 value={String(simulation.latMin ?? DEFAULT_GEOSPATIAL_BOUNDS.latMin)}
                 onChangeText={(text) => updateSimulation({ latMin: Number(text) })}
                 keyboardType="decimal-pad"
                 error={geoErrors.latMin}
               />
               <Input
-                label="Lat max"
+                label={tr("Lat max")}
                 value={String(simulation.latMax ?? DEFAULT_GEOSPATIAL_BOUNDS.latMax)}
                 onChangeText={(text) => updateSimulation({ latMax: Number(text) })}
                 keyboardType="decimal-pad"
@@ -181,14 +182,14 @@ export function SensorCard({
             </View>
             <View style={styles.geoRow}>
               <Input
-                label="Lng min"
+                label={tr("Lng min")}
                 value={String(simulation.lngMin ?? DEFAULT_GEOSPATIAL_BOUNDS.lngMin)}
                 onChangeText={(text) => updateSimulation({ lngMin: Number(text) })}
                 keyboardType="decimal-pad"
                 error={geoErrors.lngMin}
               />
               <Input
-                label="Lng max"
+                label={tr("Lng max")}
                 value={String(simulation.lngMax ?? DEFAULT_GEOSPATIAL_BOUNDS.lngMax)}
                 onChangeText={(text) => updateSimulation({ lngMax: Number(text) })}
                 keyboardType="decimal-pad"
@@ -240,7 +241,7 @@ export function SensorCard({
 
       <Text style={[styles.description, isUnavailable && styles.textDisabled]}>
         {sensor.description}
-        {!isCustom && isUnavailable ? ' (non disponible sur cet appareil)' : ''}
+        {!isCustom && isUnavailable ? tr(" (non disponible sur cet appareil)") : ''}
       </Text>
 
       <View style={styles.badges}>
@@ -249,7 +250,7 @@ export function SensorCard({
       </View>
 
       {isSimulated ? (
-        <Text style={styles.simulatedHint}>{SIMULATED_BADGE_HINT}</Text>
+        <Text style={styles.simulatedHint}>{tr(SIMULATED_BADGE_HINT)}</Text>
       ) : null}
 
       {configExpanded && hasConfigSection ? (
@@ -261,7 +262,7 @@ export function SensorCard({
           {!sensor.available && !isCustom ? (
             <View style={styles.simulationSection}>
               <View style={styles.simulationToggleRow}>
-                <Text style={styles.sectionLabel}>Mode simulation</Text>
+                <Text style={styles.sectionLabel}>{tr("Mode simulation")}</Text>
                 <Switch
                   value={isSimulated}
                   onValueChange={handleSimulationToggle}
@@ -276,7 +277,7 @@ export function SensorCard({
 
           {isCustom ? (
             <View style={styles.simulationSection}>
-              <Text style={styles.sectionLabel}>Configuration des valeurs fictives</Text>
+              <Text style={styles.sectionLabel}>{tr("Configuration des valeurs fictives")}</Text>
               {renderSimulationFields()}
             </View>
           ) : null}
@@ -284,16 +285,16 @@ export function SensorCard({
           {sensor.enabled ? (
             <View style={styles.expanded}>
               <Input
-                label="ID paramètre Yowfencer"
+                label={tr("ID paramètre Yowfencer")}
                 value={parameterId}
                 onChangeText={(text) => onParameterIdChange(sensor.id, text)}
-                placeholder="ex. param_position"
+                placeholder={tr("ex. param_position")}
                 autoCapitalize="none"
                 autoCorrect={false}
                 style={styles.parameterInput}
               />
 
-              <Text style={styles.sectionLabel}>Dernière valeur</Text>
+              <Text style={styles.sectionLabel}>{tr("Dernière valeur")}</Text>
               <Text style={styles.lastValue}>{lastValueText}</Text>
               {sensor.lastReadTime ? (
                 <Text style={styles.lastReadTime}>{formatRelativeTime(sensor.lastReadTime)}</Text>
@@ -303,7 +304,7 @@ export function SensorCard({
 
           {isCustom && onDelete ? (
             <Button
-              title="Supprimer le capteur fictif"
+              title={tr("Supprimer le capteur fictif")}
               variant="danger"
               onPress={() => onDelete(sensor.id)}
               style={styles.deleteButton}
@@ -313,7 +314,7 @@ export function SensorCard({
       ) : hasConfigSection ? (
         <Pressable onPress={toggleConfigExpanded} style={styles.expandHint}>
           <Text style={styles.expandHintText}>
-            {sensor.enabled ? 'Configurer fréquence et paramètres' : 'Options avancées'}
+            {sensor.enabled ? tr("Configurer fréquence et paramètres") : tr("Options avancées")}
           </Text>
           <Ionicons name="chevron-down" size={14} color={colors.primary} />
         </Pressable>

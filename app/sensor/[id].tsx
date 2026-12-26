@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -28,11 +29,11 @@ function getFreshness(timestamp: Date | undefined, frequencySeconds: number): Fr
 function getFreshnessLabel(freshness: Freshness): string {
   switch (freshness) {
     case 'fresh':
-      return 'À jour';
+      return tr("À jour");
     case 'stale':
-      return 'Donnée ancienne';
+      return tr("Donnée ancienne");
     default:
-      return 'Aucune lecture';
+      return tr("Aucune lecture");
   }
 }
 
@@ -60,8 +61,8 @@ export default function SensorDetailScreen() {
   if (!sensor) {
     return (
       <View style={styles.notFound}>
-        <Text style={styles.notFoundText}>Capteur introuvable</Text>
-        <Button title="Retour" variant="secondary" onPress={() => router.back()} />
+        <Text style={styles.notFoundText}>{tr("Capteur introuvable")}</Text>
+        <Button title={tr("Retour")} variant="secondary" onPress={() => router.back()} />
       </View>
     );
   }
@@ -90,23 +91,23 @@ export default function SensorDetailScreen() {
           <Badge label={SENSOR_TYPE_LABELS[sensor.type]} variant="primary" />
           {isSimulated ? <SimulatedBadge /> : null}
           <Badge
-            label={sensor.enabled ? 'Actif' : 'Inactif'}
+            label={sensor.enabled ? tr('Actif') : tr('Inactif')}
             variant={sensor.enabled ? 'success' : 'neutral'}
           />
         </View>
 
-        {isSimulated ? <Text style={styles.simulatedHint}>{SIMULATED_BADGE_HINT}</Text> : null}
+        {isSimulated ? <Text style={styles.simulatedHint}>{tr(SIMULATED_BADGE_HINT)}</Text> : null}
       </Card>
 
       <Card padding="md" style={styles.section}>
-        <Text style={styles.sectionTitle}>Valeur actuelle</Text>
+        <Text style={styles.sectionTitle}>{tr("Valeur actuelle")}</Text>
         <Text style={styles.value}>{displayValue}</Text>
         {sensor.type === 'GEOSPATIAL' &&
         value &&
         typeof value === 'object' &&
         value.type === 'Point' ? (
           <Text style={styles.coords}>
-            Lat {value.coordinates[1].toFixed(6)} · Lng {value.coordinates[0].toFixed(6)}
+            {tr("Lat ")}{value.coordinates[1].toFixed(6)}{tr(" · Lng ")}{value.coordinates[0].toFixed(6)}
           </Text>
         ) : null}
         <View style={styles.freshnessRow}>
@@ -120,29 +121,29 @@ export default function SensorDetailScreen() {
 
       {sensor.type === 'NUMERIQUE' && sparkline.length >= 2 ? (
         <Card padding="md" style={styles.section}>
-          <Text style={styles.sectionTitle}>Historique récent ({sparkline.length} points)</Text>
+          <Text style={styles.sectionTitle}>{tr('Historique récent ({0} points)', sparkline.length)}</Text>
           <SparklineChart data={sparkline} width={320} height={80} strokeWidth={2.5} />
         </Card>
       ) : null}
 
       <Card padding="md" style={styles.section}>
-        <Text style={styles.sectionTitle}>Configuration</Text>
+        <Text style={styles.sectionTitle}>{tr("Configuration")}</Text>
         <View style={styles.configRow}>
-          <Text style={styles.configLabel}>Intervalle appareil</Text>
+          <Text style={styles.configLabel}>{tr("Intervalle appareil")}</Text>
           <Text style={styles.configValue}>{getFrequencyLabel(transmissionIntervalSeconds)}</Text>
         </View>
         <View style={styles.configRow}>
-          <Text style={styles.configLabel}>ID paramètre Yowfencer</Text>
+          <Text style={styles.configLabel}>{tr("ID paramètre Yowfencer")}</Text>
           <Text style={[styles.configValue, styles.mono]}>{parametreId}</Text>
         </View>
         <View style={styles.configRow}>
-          <Text style={styles.configLabel}>Identifiant capteur</Text>
+          <Text style={styles.configLabel}>{tr("Identifiant capteur")}</Text>
           <Text style={[styles.configValue, styles.mono]}>{sensor.id}</Text>
         </View>
       </Card>
 
       <Button
-        title="Modifier dans Capteurs"
+        title={tr("Modifier dans Capteurs")}
         variant="secondary"
         onPress={() => {
           router.back();

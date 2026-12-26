@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { SensorCard } from '@/components/sensors/SensorCard';
@@ -22,9 +23,9 @@ export default function SensorsScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.header}>
-        <Text style={styles.title}>Capteurs actifs</Text>
+        <Text style={styles.title}>{tr("Capteurs actifs")}</Text>
         <Text style={styles.counter}>
-          {activeSensors.length} actif{activeSensors.length > 1 ? 's' : ''}
+          {activeSensors.length > 1 ? tr('{0} actifs', activeSensors.length) : tr('{0} actif', activeSensors.length)}
         </Text>
       </View>
 
@@ -33,8 +34,8 @@ export default function SensorsScreen() {
       {activeSensors.length === 0 ? (
         <EmptyState
           icon="radio-outline"
-          title="Aucun capteur actif"
-          description="Les capteurs configurés via le QR de configuration apparaîtront ici une fois activés."
+          title={tr("Aucun capteur actif")}
+          description={tr("Les capteurs configurés via le QR de configuration apparaîtront ici une fois activés.")}
         />
       ) : (
         activeSensors.map((sensor: SensorConfig) => (

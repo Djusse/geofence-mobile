@@ -1,3 +1,4 @@
+import { msg, tr } from '@/i18n';
 import { LayoutAnimation, Platform, Pressable, StyleSheet, Text, UIManager, View } from 'react-native';
 
 import { colors, spacing, typography } from '@/constants/theme';
@@ -14,9 +15,9 @@ interface LogFilterProps {
 }
 
 const TABS: { key: LogFilterValue; label: string }[] = [
-  { key: 'all', label: 'Tous' },
-  { key: 'success', label: 'Succès' },
-  { key: 'error', label: 'Erreurs' },
+  { key: 'all', get label() { return tr("Tous"); } },
+  { key: 'success', get label() { return tr("Succès"); } },
+  { key: 'error', get label() { return tr("Erreurs"); } },
 ];
 
 export function LogFilter({ value, onChange, counts }: LogFilterProps) {
@@ -35,7 +36,7 @@ export function LogFilter({ value, onChange, counts }: LogFilterProps) {
             key={tab.key}
             accessibilityRole="tab"
             accessibilityState={{ selected: isActive }}
-            accessibilityLabel={`${tab.label}, ${count} entrée${count > 1 ? 's' : ''}`}
+            accessibilityLabel={tr(count > 1 ? msg('{0}, {1} entrées') : msg('{0}, {1} entrée'), tab.label, count)}
             onPress={() => handleChange(tab.key)}
             style={[styles.tab, isActive && styles.tabActive]}
           >

@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import { Picker } from '@react-native-picker/picker';
 import { useState } from 'react';
@@ -93,7 +94,7 @@ export function FrequencyPicker({
       <Modal visible={modalVisible} transparent animationType="fade" onRequestClose={() => setModalVisible(false)}>
         <Pressable style={styles.overlay} onPress={() => setModalVisible(false)}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Fréquence d'envoi</Text>
+            <Text style={styles.modalTitle}>{tr("Fréquence d'envoi")}</Text>
             <ScrollView>
               {options.map((option) => (
                 <Pressable

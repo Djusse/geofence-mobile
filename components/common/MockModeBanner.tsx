@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -13,7 +14,7 @@ export function MockModeBanner() {
     <View style={styles.banner} accessibilityRole="text">
       <Ionicons name="flask-outline" size={16} color={colors.warning} />
       <Text style={styles.text}>
-        Mode PoC — connexion et envois simulés (backend non connecté)
+        {tr("Mode PoC — connexion et envois simulés (backend non connecté)")}
       </Text>
     </View>
   );

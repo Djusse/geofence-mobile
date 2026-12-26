@@ -2,6 +2,7 @@
  * Messages utilisateur après import QR / configuration mobile.
  */
 
+import { tr } from '@/i18n';
 import type { ApplyMobileQrConfigResult } from '@/services/config/applyMobileQrConfig';
 import { MOCK_CONNECTIVITY_TEST } from '@/constants/config';
 
@@ -13,35 +14,39 @@ export { buildDeviceKindRejectionMessage } from '@/utils/mobileQrConfigParser';
 
 export function buildQrImportSummaryMessage(result: ApplyMobileQrConfigResult): string {
   if (result.parsed.kind !== 'config') {
-    return 'Lien importé depuis le QR code';
+    return tr("Lien importé depuis le QR code");
   }
 
   const parts: string[] = [];
   if (result.catalogueMapped > 0) {
     parts.push(
-      `${result.catalogueMapped} capteur${result.catalogueMapped > 1 ? 's' : ''} catalogue`,
+      result.catalogueMapped > 1
+        ? tr('{0} capteurs catalogue', result.catalogueMapped)
+        : tr('{0} capteur catalogue', result.catalogueMapped),
     );
   }
   if (result.fictifsCreated > 0) {
     parts.push(
-      `${result.fictifsCreated} capteur${result.fictifsCreated > 1 ? 's' : ''} fictif${result.fictifsCreated > 1 ? 's' : ''}`,
+      result.fictifsCreated > 1
+        ? tr('{0} capteurs fictifs', result.fictifsCreated)
+        : tr('{0} capteur fictif', result.fictifsCreated),
     );
   }
 
   if (parts.length === 0) {
-    return 'Configuration importée';
+    return tr("Configuration importée");
   }
 
-  return `Configuration importée : ${parts.join(', ')}`;
+  return tr("Configuration importée : {0}", parts.join(', '));
 }
 
 export function buildConnectivityMessage(success: boolean, error?: string, httpCode?: number): string {
   if (success) {
     return MOCK_CONNECTIVITY_TEST
-      ? 'Connexion simulée (backend non connecté)'
-      : 'Connexion réussie';
+      ? tr("Connexion simulée (backend non connecté)")
+      : tr("Connexion réussie");
   }
-  return error ?? `Erreur HTTP ${httpCode ?? 0}`;
+  return error ?? tr("Erreur HTTP {0}", httpCode ?? 0);
 }
 
 export function extractLienEnvoiFromResult(result: ApplyMobileQrConfigResult): string | null {

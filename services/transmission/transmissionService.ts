@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { MOCK_CONNECTIVITY_TEST } from '@/constants/config';
 import { geofenceApi } from '@/services/api/geofence';
 import { buildBatchPayload, readSensor } from '@/services/sensors/sensorService';
@@ -101,7 +102,7 @@ export async function runTransmissionCycle(): Promise<BatchSendResult | null> {
       success: false,
       httpCode: 0,
       duration: 0,
-      error: 'Hors ligne — envoi reporté',
+      error: tr("Hors ligne — envoi reporté"),
       category: 'network',
       measureCount: measureInputs.length,
       successCount: 0,

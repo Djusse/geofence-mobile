@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -31,11 +32,11 @@ function RecapRow({ item, simulated }: { item: QrImportRecapItem; simulated: boo
         </Text>
         <Text style={styles.rowMeta}>
           {SENSOR_TYPE_LABELS[item.type]}
-          {item.reason === 'capteur-indisponible' ? ' — capteur indisponible' : ''}
+          {item.reason === 'capteur-indisponible' ? tr(" — capteur indisponible") : ''}
         </Text>
       </View>
       <Badge
-        label={item.active ? 'Actif' : 'Inactif'}
+        label={item.active ? tr('Actif') : tr('Inactif')}
         variant={item.active ? 'success' : 'neutral'}
       />
     </View>
@@ -56,16 +57,16 @@ export function QrImportRecapCard({ recap }: QrImportRecapCardProps) {
     <Card padding="md" style={styles.card} accessibilityRole="summary">
       <View style={styles.header}>
         <AppIcon name="list-outline" size={18} color={colors.primary} />
-        <Text style={styles.title}>Récapitulatif de l'import</Text>
+        <Text style={styles.title}>{tr("Récapitulatif de l'import")}</Text>
       </View>
       <Text style={styles.subtitle}>
-        {recap.objetNom} — {total} paramètre{total > 1 ? 's' : ''}
+        {recap.objetNom} — {total > 1 ? tr('{0} paramètres', total) : tr('{0} paramètre', total)}
       </Text>
 
       {recap.physical.length > 0 ? (
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>
-            MESURÉS PAR LE TÉLÉPHONE ({recap.physical.length})
+            {tr("MESURÉS PAR LE TÉLÉPHONE (")}{recap.physical.length})
           </Text>
           {recap.physical.map((item) => (
             <RecapRow key={item.parametreId} item={item} simulated={false} />
@@ -77,7 +78,7 @@ export function QrImportRecapCard({ recap }: QrImportRecapCardProps) {
         <View style={[styles.section, styles.sectionSimulated]}>
           <View style={styles.sectionHead}>
             <Text style={[styles.sectionTitle, styles.sectionTitleSimulated]}>
-              GRANDEURS SIMULÉES ({recap.simulated.length})
+              {tr("GRANDEURS SIMULÉES (")}{recap.simulated.length})
             </Text>
             <SimulatedBadge />
           </View>
@@ -85,8 +86,7 @@ export function QrImportRecapCard({ recap }: QrImportRecapCardProps) {
             <RecapRow key={item.parametreId} item={item} simulated />
           ))}
           <Text style={styles.simulatedNote}>
-            Ces valeurs sont générées par l'application, pas par un capteur physique du
-            téléphone.
+            {tr("Ces valeurs sont générées par l'application, pas par un capteur physique du téléphone.")}
           </Text>
         </View>
       ) : null}
@@ -95,9 +95,9 @@ export function QrImportRecapCard({ recap }: QrImportRecapCardProps) {
         <View style={styles.warningRow}>
           <Ionicons name="warning-outline" size={16} color={colors.warning} />
           <Text style={styles.warningText}>
-            Capteur{recap.skippedUnknownCatalogueIds.length > 1 ? 's' : ''} du catalogue
-            ignoré{recap.skippedUnknownCatalogueIds.length > 1 ? 's' : ''} :{' '}
-            {recap.skippedUnknownCatalogueIds.join(', ')}
+            {recap.skippedUnknownCatalogueIds.length > 1
+              ? tr('Capteurs du catalogue ignorés : {0}', recap.skippedUnknownCatalogueIds.join(', '))
+              : tr('Capteur du catalogue ignoré : {0}', recap.skippedUnknownCatalogueIds.join(', '))}
           </Text>
         </View>
       ) : null}
@@ -106,7 +106,7 @@ export function QrImportRecapCard({ recap }: QrImportRecapCardProps) {
         <View style={styles.warningRow}>
           <Ionicons name="lock-closed-outline" size={16} color={colors.warning} />
           <Text style={styles.warningText}>
-            Permission manquante : {recap.permissionBlockedSensorIds.join(', ')}
+            {tr("Permission manquante : ")}{recap.permissionBlockedSensorIds.join(', ')}
           </Text>
         </View>
       ) : null}

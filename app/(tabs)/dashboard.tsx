@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import { useEffect } from 'react';
@@ -124,8 +125,8 @@ export default function DashboardScreen() {
   };
 
   const transmissionButtonTitle = isTransmitting
-    ? 'ARRÊTER LA TRANSMISSION'
-    : 'DÉMARRER LA TRANSMISSION';
+    ? tr("ARRÊTER LA TRANSMISSION")
+    : tr("DÉMARRER LA TRANSMISSION");
 
   const transmissionIcon = isTransmitting ? (
     <Ionicons name="stop-circle" size={22} color={colors.error} />
@@ -142,8 +143,8 @@ export default function DashboardScreen() {
               <Logo size={36} color={colors.white} />
             </View>
             <View>
-              <Text style={styles.heroTitle}>Yowfencer Mobile</Text>
-              <Text style={styles.heroSubtitle}>Dispositif IoT</Text>
+              <Text style={styles.heroTitle}>{tr("Yowfencer Mobile")}</Text>
+              <Text style={styles.heroSubtitle}>{tr("Dispositif IoT")}</Text>
             </View>
           </View>
           <StatusBadge status={transmissionStatus} size="sm" />
@@ -165,24 +166,25 @@ export default function DashboardScreen() {
       </Animated.View>
 
       <Text style={styles.intervalHint}>
-        Envoi groupé : {getFrequencyLabel(transmissionIntervalSeconds)} —{' '}
-        {activeSensors.length} capteur{activeSensors.length > 1 ? 's' : ''} actif
-        {activeSensors.length > 1 ? 's' : ''} par requête
+        {tr("Envoi groupé : ")}{getFrequencyLabel(transmissionIntervalSeconds)} —{' '}
+        {activeSensors.length > 1
+          ? tr('{0} capteurs actifs par requête', activeSensors.length)
+          : tr('{0} capteur actif par requête', activeSensors.length)}
       </Text>
 
       {autoRestart ? (
-        <Text style={styles.autoRestartHint}>Redémarrage automatique activé</Text>
+        <Text style={styles.autoRestartHint}>{tr("Redémarrage automatique activé")}</Text>
       ) : null}
 
       <View style={styles.metricsGrid}>
         <View style={styles.metricsRow}>
           <MetricCard
-            title="Dernier envoi"
+            title={tr("Dernier envoi")}
             value={lastSuccessAt ? formatRelativeTime(lastSuccessAt) : '—'}
             icon="time-outline"
           />
           <MetricCard
-            title="Envois réussis"
+            title={tr("Envois réussis")}
             value={String(totalSent)}
             variant="success"
             icon="checkmark-circle-outline"
@@ -190,27 +192,27 @@ export default function DashboardScreen() {
         </View>
         <View style={styles.metricsRow}>
           <MetricCard
-            title="Erreurs"
+            title={tr("Erreurs")}
             value={String(totalErrors)}
             variant={totalErrors > 0 ? 'error' : 'default'}
-            subtitle={consecutiveErrors > 0 ? `${consecutiveErrors} consécutive(s)` : undefined}
+            subtitle={consecutiveErrors > 0 ? tr("{0} consécutive(s)", consecutiveErrors) : undefined}
             icon="alert-circle-outline"
           />
           <MetricCard
-            title="Capteurs actifs"
+            title={tr("Capteurs actifs")}
             value={`${activeSensorIds.length}/${sensors.length}`}
             icon="hardware-chip-outline"
           />
         </View>
       </View>
 
-      <Text style={styles.sectionTitle}>Valeurs temps réel</Text>
+      <Text style={styles.sectionTitle}>{tr("Valeurs temps réel")}</Text>
       {activeSensors.length === 0 ? (
         <EmptyState
           icon="radio-outline"
-          title="Aucun capteur actif"
-          description="Activez des capteurs dans l'onglet Capteurs pour voir les mesures ici."
-          actionLabel="Configurer les capteurs"
+          title={tr("Aucun capteur actif")}
+          description={tr("Activez des capteurs dans l'onglet Capteurs pour voir les mesures ici.")}
+          actionLabel={tr("Configurer les capteurs")}
           onAction={() => router.push('/(tabs)/sensors' as Href)}
           style={styles.emptyState}
         />
@@ -230,12 +232,12 @@ export default function DashboardScreen() {
         })
       )}
 
-      <Text style={styles.sectionTitle}>Derniers envois</Text>
+      <Text style={styles.sectionTitle}>{tr("Derniers envois")}</Text>
       {recentLogs.length === 0 ? (
         <EmptyState
           icon="paper-plane-outline"
-          title="Aucun envoi effectué"
-          description="Démarrez la transmission pour envoyer des mesures à Yowfencer."
+          title={tr("Aucun envoi effectué")}
+          description={tr("Démarrez la transmission pour envoyer des mesures à Yowfencer.")}
           style={styles.emptyStateCompact}
         />
       ) : (
@@ -243,7 +245,7 @@ export default function DashboardScreen() {
       )}
 
       <Pressable onPress={() => router.push('/(tabs)/logs' as Href)} style={styles.logsLink}>
-        <Text style={styles.logsLinkText}>Voir tous les logs →</Text>
+        <Text style={styles.logsLinkText}>{tr("Voir tous les logs →")}</Text>
       </Pressable>
     </ScrollView>
   );

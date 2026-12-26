@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { Accelerometer } from 'expo-sensors';
 import * as Location from 'expo-location';
 import { PermissionStatus } from 'expo-modules-core';
@@ -11,9 +12,9 @@ import {
 export type PermissionCheckStatus = 'granted' | 'denied' | 'undetermined';
 
 export const PERMISSION_LABELS: Record<SensorPermissionType, string> = {
-  location_foreground: 'Localisation (premier plan)',
-  location_background: 'Localisation (arrière-plan)',
-  motion: 'Capteurs de mouvement',
+  get location_foreground() { return tr("Localisation (premier plan)"); },
+  get location_background() { return tr("Localisation (arrière-plan)"); },
+  get motion() { return tr("Capteurs de mouvement"); },
   notifications: 'Notifications',
 };
 
@@ -96,11 +97,11 @@ export async function getAllPermissionStatuses(): Promise<
 export function getPermissionStatusLabel(status: PermissionCheckStatus): string {
   switch (status) {
     case 'granted':
-      return 'Accordée';
+      return tr("Accordée");
     case 'denied':
-      return 'Refusée';
+      return tr("Refusée");
     default:
-      return 'Non demandée';
+      return tr("Non demandée");
   }
 }
 

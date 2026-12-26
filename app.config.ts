@@ -8,6 +8,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: 'geofencemobile',
+  // Demandes d'autorisation iOS en anglais (le français est la langue par défaut).
+  locales: { en: './locales/en.json' },
   userInterfaceStyle: 'light',
   ios: {
     supportsTablet: false,

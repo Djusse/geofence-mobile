@@ -1,13 +1,15 @@
 import type { ViewStyle } from 'react-native';
 
+import { msg, tr } from '@/i18n';
 import { Badge } from '@/components/ui/Badge';
 
 /** Libellé unique de la mention « Simulé » (aligné sur le dashboard web). */
-export const SIMULATED_BADGE_LABEL = 'Simulé';
+export const SIMULATED_BADGE_LABEL = msg('Simulé');
 
 /** Explication affichée à côté du badge sur les écrans de détail. */
-export const SIMULATED_BADGE_HINT =
-  'Grandeur simulée : les valeurs sont générées par l’application, pas par un capteur physique du téléphone.';
+export const SIMULATED_BADGE_HINT = msg(
+  'Grandeur simulée : les valeurs sont générées par l’application, pas par un capteur physique du téléphone.',
+);
 
 interface SimulatedBadgeProps {
   style?: ViewStyle;
@@ -21,7 +23,7 @@ interface SimulatedBadgeProps {
  * (`colors.errorLight` / `colors.error`), identiques au badge web.
  */
 export function SimulatedBadge({ style }: SimulatedBadgeProps) {
-  return <Badge label={SIMULATED_BADGE_LABEL} variant="error" style={style} />;
+  return <Badge label={tr(SIMULATED_BADGE_LABEL)} variant="error" style={style} />;
 }
 
 export default SimulatedBadge;

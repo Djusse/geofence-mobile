@@ -1,4 +1,5 @@
 import * as Clipboard from 'expo-clipboard';
+import { msg, tr } from '@/i18n';
 import { router, type Href } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import {
@@ -51,12 +52,12 @@ import { validateParameterUuid, validateSendingLink } from '@/utils/validators';
 
 type OnboardingStep = 'intro' | 'link' | 'parameters';
 
-const ONBOARDING_STEPS = ['Lien d\'envoi', 'Paramètres'];
+const ONBOARDING_STEPS = [msg('Lien d\'envoi'), msg('Paramètres')];
 
 const GUIDE_ITEMS = [
-  'Créez un objet dans la plateforme Yowfencer',
-  'Ouvrez la page Appareil et scannez le QR de configuration mobile',
-  'Le lien, les UUID et les capteurs seront configurés automatiquement',
+  msg('Créez un objet dans la plateforme Yowfencer'),
+  msg('Ouvrez la page Appareil et scannez le QR de configuration mobile'),
+  msg('Le lien, les UUID et les capteurs seront configurés automatiquement'),
 ];
 
 export default function OnboardingScreen() {
@@ -97,8 +98,8 @@ export default function OnboardingScreen() {
       valid
         ? undefined
         : MOCK_CONNECTIVITY_TEST
-          ? 'URL invalide'
-          : `Format attendu : ${CANONICAL_LINK_HINT}`,
+          ? tr("URL invalide")
+          : tr("Format attendu : {0}", CANONICAL_LINK_HINT),
     );
   }, []);
 
@@ -153,7 +154,7 @@ export default function OnboardingScreen() {
         });
         if (invalidSensor) {
           showToast(
-            `UUID invalide pour « ${invalidSensor.name} » — copiez l'identifiant depuis la plateforme web.`,
+            tr("UUID invalide pour « {0} » — copiez l'identifiant depuis la plateforme web.", invalidSensor.name),
             'error',
           );
           haptics.error();
@@ -184,7 +185,7 @@ export default function OnboardingScreen() {
 
         await setConfigured(true);
         haptics.success();
-        showToast('Configuration terminée', 'success');
+        showToast(tr("Configuration terminée"), 'success');
         router.replace('/(tabs)/dashboard' as Href);
       } catch (error) {
         console.error('finishOnboarding failed:', error);
@@ -242,7 +243,7 @@ export default function OnboardingScreen() {
               ? buildDeviceKindRejectionMessage(result.parsed.rejectedDeviceKind)
               : null;
           setQrRecap(null);
-          showToast(rejection ?? result.error ?? 'QR non reconnu', 'error');
+          showToast(rejection ?? result.error ?? tr("QR non reconnu"), 'error');
           haptics.error();
           return;
         }
@@ -270,7 +271,7 @@ export default function OnboardingScreen() {
 
           if (result.permissionBlockedSensorIds.length > 0) {
             showToast(
-              'UUID configurés ; activez les capteurs après avoir accordé les permissions',
+              tr("UUID configurés ; activez les capteurs après avoir accordé les permissions"),
               'info',
             );
           }
@@ -299,7 +300,7 @@ export default function OnboardingScreen() {
           applyConnectivityResult(result.connectivityTest.success, message);
           showToast(message, result.connectivityTest.success ? 'success' : 'error');
         } else {
-          showToast('Lien scanné depuis le QR code', 'info');
+          showToast(tr("Lien scanné depuis le QR code"), 'info');
         }
       } finally {
         setIsApplyingQr(false);
@@ -324,11 +325,11 @@ export default function OnboardingScreen() {
     const extractedLink = tryExtractLienEnvoiFromRaw(normalizeSendingLinkInput(trimmed));
     if (extractedLink) {
       commitLink(extractedLink);
-      showToast('Lien extrait du contenu collé', 'info');
+      showToast(tr("Lien extrait du contenu collé"), 'info');
       return;
     }
 
-    showToast('Contenu non reconnu — attendu : QR Yowfencer ou lien d\'envoi', 'error');
+    showToast(tr("Contenu non reconnu — attendu : QR Yowfencer ou lien d'envoi"), 'error');
     haptics.error();
   };
 
@@ -348,9 +349,9 @@ export default function OnboardingScreen() {
     setTestSuccess(result.success);
     const message = result.success
       ? MOCK_CONNECTIVITY_TEST
-        ? 'Connexion simulée (backend non connecté)'
-        : 'Connexion réussie'
-      : result.error ?? `Erreur HTTP ${result.httpCode}`;
+        ? tr("Connexion simulée (backend non connecté)")
+        : tr("Connexion réussie")
+      : result.error ?? tr("Erreur HTTP {0}", result.httpCode);
     setTestMessage(message);
 
     if (result.success) {
@@ -401,15 +402,15 @@ export default function OnboardingScreen() {
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
           <ScrollView contentContainerStyle={styles.scrollContent}>
-            <StepIndicator steps={ONBOARDING_STEPS} currentStep={1} />
+            <StepIndicator steps={ONBOARDING_STEPS.map((step) => tr(step))} currentStep={1} />
 
             <Animated.View entering={SlideInRight.duration(350)}>
-              <Text style={styles.title}>Mapping des paramètres</Text>
+              <Text style={styles.title}>{tr("Mapping des paramètres")}</Text>
               <Text style={styles.subtitle}>
-                Associez l&apos;UUID de chaque paramètre Yowfencer au capteur correspondant.
+                {tr("Associez l'UUID de chaque paramètre Yowfencer au capteur correspondant.")}
                 {MOCK_CONNECTIVITY_TEST
-                  ? ' En mode simulation, des IDs par défaut seront générés automatiquement.'
-                  : ' Les UUID sont visibles dans la plateforme web (page objet → paramètres).'}
+                  ? tr(" En mode simulation, des IDs par défaut seront générés automatiquement.")
+                  : tr(" Les UUID sont visibles dans la plateforme web (page objet → paramètres).")}
               </Text>
             </Animated.View>
 
@@ -421,7 +422,7 @@ export default function OnboardingScreen() {
                   onChangeText={(text) =>
                     setParameterIds((current) => ({ ...current, [sensor.id]: text }))
                   }
-                  placeholder={`ID pour ${sensor.id}`}
+                  placeholder={tr("ID pour {0}", sensor.id)}
                   autoCapitalize="none"
                   autoCorrect={false}
                 />
@@ -430,14 +431,14 @@ export default function OnboardingScreen() {
 
             <View style={styles.actions}>
               <Button
-                title="Ignorer"
+                title={tr("Ignorer")}
                 variant="secondary"
                 loading={isFinishing}
                 disabled={isFinishing}
                 onPress={() => void finishOnboarding(true)}
               />
               <Button
-                title="Terminer"
+                title={tr("Terminer")}
                 loading={isFinishing}
                 disabled={isFinishing}
                 onPress={() => void finishOnboarding(false)}
@@ -456,19 +457,18 @@ export default function OnboardingScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView contentContainerStyle={styles.scrollContent}>
-          <StepIndicator steps={ONBOARDING_STEPS} currentStep={0} />
+          <StepIndicator steps={ONBOARDING_STEPS.map((step) => tr(step))} currentStep={0} />
 
           <Animated.View entering={FadeInDown.duration(500)}>
-            <Text style={styles.title}>Lien d&apos;envoi</Text>
+            <Text style={styles.title}>{tr("Lien d'envoi")}</Text>
             <Text style={styles.subtitle}>
-              Scannez le QR de configuration ou complétez le lien fourni par la plateforme
-              Yowfencer. Le serveur d'ingestion est déjà prérempli.
+              {tr("Scannez le QR de configuration ou complétez le lien fourni par la plateforme Yowfencer. Le serveur d'ingestion est déjà prérempli.")}
             </Text>
           </Animated.View>
 
           <View style={styles.guide}>
             {GUIDE_ITEMS.map((item, index) => (
-              <View key={item} style={styles.guideRow}>
+              <View key={tr(item)} style={styles.guideRow}>
                 <View style={styles.guideBullet}>
                   <Text style={styles.guideBulletText}>{index + 1}</Text>
                 </View>
@@ -482,7 +482,7 @@ export default function OnboardingScreen() {
           <View style={styles.linkRow}>
             <View style={styles.linkInput}>
               <Input
-                label="Lien d'envoi Yowfencer"
+                label={tr("Lien d'envoi Yowfencer")}
                 value={link}
                 onChangeText={handleLinkChange}
                 onBlurValidate={commitLink}
@@ -493,12 +493,12 @@ export default function OnboardingScreen() {
                 keyboardType="url"
               />
             </View>
-            <Button title="Coller" variant="secondary" onPress={() => void handlePaste()} style={styles.pasteButton} />
+            <Button title={tr("Coller")} variant="secondary" onPress={() => void handlePaste()} style={styles.pasteButton} />
           </View>
 
           {Platform.OS !== 'web' ? (
             <Button
-              title="Scanner QR code"
+              title={tr("Scanner QR code")}
               variant="ghost"
               loading={isApplyingQr}
               disabled={isApplyingQr || isFinishing}
@@ -517,7 +517,7 @@ export default function OnboardingScreen() {
 
           {importedFromFullQr ? (
             <Badge
-              label="Configuration QR importée — mappings enregistrés"
+              label={tr("Configuration QR importée — mappings enregistrés")}
               variant="success"
               style={styles.validationBadge}
             />
@@ -527,14 +527,14 @@ export default function OnboardingScreen() {
 
           {isLinkValid ? (
             <Badge
-              label={MOCK_CONNECTIVITY_TEST ? 'Format URL valide' : 'Lien Yowfencer valide'}
+              label={MOCK_CONNECTIVITY_TEST ? tr("Format URL valide") : tr("Lien Yowfencer valide")}
               variant="success"
               style={styles.validationBadge}
             />
           ) : null}
 
           <Button
-            title="Tester la connexion"
+            title={tr("Tester la connexion")}
             variant="secondary"
             loading={isTesting}
             disabled={!isLinkValid}
@@ -553,7 +553,7 @@ export default function OnboardingScreen() {
           ) : null}
 
           <Button
-            title={importedFromFullQr ? 'Terminer →' : 'Commencer →'}
+            title={importedFromFullQr ? tr('Terminer →') : tr('Commencer →')}
             disabled={!canStart || isFinishing || isApplyingQr}
             loading={isFinishing}
             onPress={() => void handleContinueToParameters()}

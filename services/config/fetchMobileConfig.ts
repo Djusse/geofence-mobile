@@ -8,6 +8,7 @@
  * l'import emprunte ensuite exactement le même chemin qu'un QR inline.
  */
 
+import { tr } from '@/i18n';
 import axios from 'axios';
 
 import { MOCK_CONNECTIVITY_TEST } from '@/constants/config';
@@ -57,15 +58,15 @@ function isNonEmptyString(value: unknown): value is string {
 function messageForStatus(status: number): string {
   switch (status) {
     case 404:
-      return 'Lien de configuration introuvable : ce QR code a peut-être déjà été remplacé par un plus récent.';
+      return tr("Lien de configuration introuvable : ce QR code a peut-être déjà été remplacé par un plus récent.");
     case 410:
-      return 'Ce QR code a expiré ou a été révoqué. Générez un nouveau QR code depuis la page Appareil de la plateforme.';
+      return tr("Ce QR code a expiré ou a été révoqué. Générez un nouveau QR code depuis la page Appareil de la plateforme.");
     case 409:
-      return "Ce QR code n'est plus utilisable : l'objet ou le dispositif a été désactivé sur la plateforme.";
+      return tr("Ce QR code n'est plus utilisable : l'objet ou le dispositif a été désactivé sur la plateforme.");
     case 400:
-      return 'Lien de configuration invalide.';
+      return tr("Lien de configuration invalide.");
     default:
-      return `Le serveur a refusé la configuration (HTTP ${status}).`;
+      return tr("Le serveur a refusé la configuration (HTTP {0}).", status);
   }
 }
 
@@ -78,7 +79,7 @@ function mapTransportError(error: unknown): FetchMobileConfigResult {
     return {
       success: false,
       error:
-        'Impossible de joindre la plateforme pour récupérer la configuration. Vérifiez votre connexion, puis réessayez : ce QR code a besoin du réseau.',
+        tr("Impossible de joindre la plateforme pour récupérer la configuration. Vérifiez votre connexion, puis réessayez : ce QR code a besoin du réseau."),
     };
   }
   const message = error instanceof Error ? error.message : String(error);
@@ -120,7 +121,7 @@ export async function fetchMobileConfig(url: string): Promise<FetchMobileConfigR
     return {
       success: false,
       error:
-        'Mode simulation actif : un QR code de configuration ne peut pas être résolu. Scannez le QR complet généré en mode hors ligne.',
+        tr("Mode simulation actif : un QR code de configuration ne peut pas être résolu. Scannez le QR complet généré en mode hors ligne."),
     };
   }
 
@@ -136,7 +137,7 @@ export async function fetchMobileConfig(url: string): Promise<FetchMobileConfigR
   if (!body) {
     return {
       success: false,
-      error: "Réponse de configuration invalide : la plateforme n'a pas renvoyé un payload Yowfencer v1.",
+      error: tr("Réponse de configuration invalide : la plateforme n'a pas renvoyé un payload Yowfencer v1."),
     };
   }
 
@@ -146,7 +147,7 @@ export async function fetchMobileConfig(url: string): Promise<FetchMobileConfigR
   if (wireKind !== undefined && wireKind !== 'mobile_app') {
     return {
       success: false,
-      error: `QR non applicable : ce code est destiné à un ${body.typeAppareil}, pas à l'application mobile.`,
+      error: tr("QR non applicable : ce code est destiné à un {0}, pas à l'application mobile.", body.typeAppareil),
       rejectedDeviceKind: body.typeAppareil,
     };
   }
@@ -155,14 +156,14 @@ export async function fetchMobileConfig(url: string): Promise<FetchMobileConfigR
   if (!payload) {
     return {
       success: false,
-      error: "Configuration illisible : le payload renvoyé par la plateforme n'est pas un Yowfencer v1 valide.",
+      error: tr("Configuration illisible : le payload renvoyé par la plateforme n'est pas un Yowfencer v1 valide."),
     };
   }
 
   if (!isMobileQrConsumerDispositif(payload.dispositif)) {
     return {
       success: false,
-      error: `QR non applicable : ce code est destiné à un ${payload.dispositif?.typeAppareil ?? 'autre type d’appareil'}, pas à l'application mobile.`,
+      error: tr("QR non applicable : ce code est destiné à un {0}, pas à l'application mobile.", payload.dispositif?.typeAppareil ?? tr("autre type d’appareil")),
       rejectedDeviceKind: payload.dispositif?.typeAppareil,
     };
   }

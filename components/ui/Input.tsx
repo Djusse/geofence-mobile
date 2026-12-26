@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { useState } from 'react';
 import {
   Pressable,
@@ -57,7 +58,7 @@ export function Input({
             onPress={() => setIsSecure((current) => !current)}
             style={styles.revealButton}
           >
-            <Text style={styles.revealText}>{isSecure ? 'Révéler' : 'Masquer'}</Text>
+            <Text style={styles.revealText}>{isSecure ? tr("Révéler") : tr('Masquer')}</Text>
           </Pressable>
         ) : null}
       </View>

@@ -1,3 +1,5 @@
+import { tr } from '@/i18n';
+
 export interface FrequencyOption {
   label: string;
   value: number;
@@ -5,13 +7,13 @@ export interface FrequencyOption {
 }
 
 export const DEFAULT_FREQUENCIES: FrequencyOption[] = [
-  { label: '5 secondes', value: 5, usage: 'Temps réel critique' },
-  { label: '10 secondes', value: 10, usage: 'Suivi fréquent' },
-  { label: '30 secondes', value: 30, usage: 'Suivi standard' },
-  { label: '1 minute', value: 60, usage: 'Suivi normal' },
-  { label: '5 minutes', value: 300, usage: 'Suivi économique' },
-  { label: '15 minutes', value: 900, usage: 'Suivi rare' },
-  { label: '30 minutes', value: 1800, usage: 'Surveillance légère' },
+  { get label() { return tr("5 secondes"); }, value: 5, get usage() { return tr("Temps réel critique"); } },
+  { get label() { return tr("10 secondes"); }, value: 10, get usage() { return tr("Suivi fréquent"); } },
+  { get label() { return tr("30 secondes"); }, value: 30, get usage() { return tr("Suivi standard"); } },
+  { get label() { return tr("1 minute"); }, value: 60, get usage() { return tr("Suivi normal"); } },
+  { get label() { return tr("5 minutes"); }, value: 300, get usage() { return tr("Suivi économique"); } },
+  { get label() { return tr("15 minutes"); }, value: 900, get usage() { return tr("Suivi rare"); } },
+  { get label() { return tr("30 minutes"); }, value: 1800, get usage() { return tr("Surveillance légère"); } },
 ];
 
 /** Options pour l'intervalle d'envoi global de l'appareil (Réglages). */
@@ -32,7 +34,7 @@ export function getPickerOptions(
   if (alreadyPresent) return baseOptions;
   return [
     ...baseOptions,
-    { label: `${currentValue} s`, value: currentValue, usage: 'Imposé par le dispositif' },
+    { label: `${currentValue} s`, value: currentValue, usage: tr("Imposé par le dispositif") },
   ].sort((a, b) => a.value - b.value);
 }
 

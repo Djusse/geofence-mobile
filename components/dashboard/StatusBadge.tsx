@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { tr } from '@/i18n';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
@@ -23,22 +24,22 @@ const STATUS_CONFIG: Record<
   { label: string; color: string; backgroundColor: string }
 > = {
   ACTIF: {
-    label: 'ACTIF',
+    get label() { return tr('ACTIF'); },
     color: colors.success,
     backgroundColor: colors.successLight,
   },
   ERREUR: {
-    label: 'ERREUR',
+    get label() { return tr('ERREUR'); },
     color: colors.error,
     backgroundColor: colors.errorLight,
   },
   PAUSE: {
-    label: 'PAUSE',
+    get label() { return tr('PAUSE'); },
     color: colors.warning,
     backgroundColor: colors.warningLight,
   },
   INACTIF: {
-    label: 'INACTIF',
+    get label() { return tr('INACTIF'); },
     color: colors.inkDisabled,
     backgroundColor: colors.surface,
   },

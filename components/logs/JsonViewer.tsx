@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -33,26 +34,26 @@ export function JsonViewer({ data }: JsonViewerProps) {
 
   const handleCopy = async () => {
     await Clipboard.setStringAsync(json);
-    showToast('Payload copié dans le presse-papiers', 'success');
+    showToast(tr("Payload copié dans le presse-papiers"), 'success');
   };
 
   return (
     <View style={styles.container}>
       <View style={styles.toolbar}>
-        <Text style={styles.title}>Payload JSON</Text>
+        <Text style={styles.title}>{tr("Payload JSON")}</Text>
         <Pressable
           onPress={() => void handleCopy()}
           style={styles.copyButton}
           accessibilityRole="button"
-          accessibilityLabel="Copier le payload JSON"
+          accessibilityLabel={tr("Copier le payload JSON")}
         >
           <Ionicons name="copy-outline" size={16} color={colors.primary} />
-          <Text style={styles.copyLabel}>Copier</Text>
+          <Text style={styles.copyLabel}>{tr("Copier")}</Text>
         </Pressable>
       </View>
       <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false}>
         <ScrollView nestedScrollEnabled style={styles.scrollVertical}>
-          <Text style={styles.jsonLine} accessibilityLabel="Payload JSON">
+          <Text style={styles.jsonLine} accessibilityLabel={tr("Payload JSON")}>
             {tokens.map((token, index) => (
               <Text key={`${index}-${token.value.slice(0, 8)}`} style={{ color: getTokenColor(token.type) }}>
                 {token.value}

@@ -3,6 +3,7 @@
  * Utilisé par l'import QR et l'écran Capteurs.
  */
 
+import { tr } from '@/i18n';
 import { Accelerometer } from 'expo-sensors';
 import * as Location from 'expo-location';
 import { PermissionStatus } from 'expo-modules-core';
@@ -17,13 +18,13 @@ import {
 function showSettingsAlert(title: string, message: string): void {
   Alert.alert(title, message, [
     { text: 'Annuler', style: 'cancel' },
-    { text: 'Ouvrir paramètres', onPress: () => Linking.openSettings() },
+    { text: tr("Ouvrir paramètres"), onPress: () => Linking.openSettings() },
   ]);
 }
 
 async function confirmPermission(message: string): Promise<boolean> {
   return new Promise((resolve) => {
-    Alert.alert('Permission requise', message, [
+    Alert.alert(tr("Permission requise"), message, [
       { text: 'Annuler', style: 'cancel', onPress: () => resolve(false) },
       { text: 'Continuer', onPress: () => resolve(true) },
     ]);
@@ -39,8 +40,8 @@ async function requestLocationPermissions(): Promise<boolean> {
   const foreground = await Location.requestForegroundPermissionsAsync();
   if (foreground.status !== PermissionStatus.GRANTED) {
     showSettingsAlert(
-      'Localisation refusée',
-      'Autorisez la localisation dans les paramètres pour activer les capteurs GPS.',
+      tr("Localisation refusée"),
+      tr("Autorisez la localisation dans les paramètres pour activer les capteurs GPS."),
     );
     return false;
   }
@@ -50,8 +51,8 @@ async function requestLocationPermissions(): Promise<boolean> {
   );
   if (!proceedBackground) {
     Alert.alert(
-      'Localisation limitée',
-      'Sans accès « Toujours », le GPS ne fonctionnera qu\'au premier plan.',
+      tr("Localisation limitée"),
+      tr("Sans accès « Toujours », le GPS ne fonctionnera qu'au premier plan."),
     );
     return true;
   }
@@ -59,8 +60,8 @@ async function requestLocationPermissions(): Promise<boolean> {
   const background = await Location.requestBackgroundPermissionsAsync();
   if (background.status !== PermissionStatus.GRANTED) {
     Alert.alert(
-      'Localisation limitée',
-      'Seul l\'accès « Lors de l\'utilisation » a été accordé. Le GPS ne fonctionnera pas en arrière-plan.',
+      tr("Localisation limitée"),
+      tr("Seul l'accès « Lors de l'utilisation » a été accordé. Le GPS ne fonctionnera pas en arrière-plan."),
     );
   }
 
@@ -76,8 +77,8 @@ async function requestMotionPermission(): Promise<boolean> {
   const response = await Accelerometer.requestPermissionsAsync();
   if (response.status !== PermissionStatus.GRANTED) {
     showSettingsAlert(
-      'Capteurs de mouvement refusés',
-      'Autorisez l\'accès aux capteurs de mouvement dans les paramètres.',
+      tr("Capteurs de mouvement refusés"),
+      tr("Autorisez l'accès aux capteurs de mouvement dans les paramètres."),
     );
     return false;
   }

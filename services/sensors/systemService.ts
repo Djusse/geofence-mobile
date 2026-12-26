@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import * as Battery from 'expo-battery';
 import * as Network from 'expo-network';
 
@@ -86,7 +87,7 @@ export function mapNetworkStateToStatus(state: Network.NetworkState): NetworkSta
   return {
     connected,
     type,
-    label: connected ? type : 'Hors ligne',
+    label: connected ? type : tr("Hors ligne"),
   };
 }
 
@@ -97,7 +98,7 @@ export async function getCurrentNetworkStatus(): Promise<NetworkStatus> {
     return {
       connected: false,
       type: 'AUCUNE',
-      label: 'Hors ligne',
+      label: tr("Hors ligne"),
     };
   }
 }

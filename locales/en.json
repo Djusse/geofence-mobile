@@ -1,0 +1,6 @@
+{
+  "NSCameraUsageDescription": "Yowfencer Mobile uses the camera to scan the QR code of the sending link.",
+  "NSLocationWhenInUseUsageDescription": "Yowfencer Mobile uses your location to send it to the Yowfencer API.",
+  "NSLocationAlwaysAndWhenInUseUsageDescription": "Yowfencer Mobile needs access to your location in the background to keep transmitting.",
+  "NSMotionUsageDescription": "Yowfencer Mobile uses the accelerometer to measure the acceleration of the phone."
+}

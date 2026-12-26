@@ -1,3 +1,4 @@
+import { intlLocale, tr } from '@/i18n';
 import { Platform } from 'react-native';
 
 import {
@@ -25,7 +26,7 @@ export async function configureNotifications(): Promise<void> {
 
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(ERROR_CHANNEL_ID, {
-      name: 'Erreurs Yowfencer',
+      name: tr("Erreurs Yowfencer"),
       importance: Notifications.AndroidImportance.HIGH,
       sound: 'default',
       vibrationPattern: [0, 250, 250, 250],
@@ -44,8 +45,8 @@ export async function sendErrorNotification(
 
   await Notifications.scheduleNotificationAsync({
     content: {
-      title: 'Yowfencer - Erreur d\'envoi',
-      body: `${errorType} — ${timestamp.toLocaleString('fr-FR')}`,
+      title: tr("Yowfencer - Erreur d'envoi"),
+      body: `${errorType} — ${timestamp.toLocaleString(intlLocale())}`,
       sound: 'default',
       data: { screen: 'logs' },
       ...(Platform.OS === 'android' ? { channelId: ERROR_CHANNEL_ID } : {}),

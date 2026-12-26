@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { SymbolView } from 'expo-symbols';
 import { Tabs, router, type Href } from 'expo-router';
 import { Pressable } from 'react-native';
@@ -36,13 +37,13 @@ export default function TabLayout() {
       <Tabs.Screen
         name="dashboard"
         options={{
-          title: 'Dashboard',
+          title: tr("Dashboard"),
           headerRight: () => (
             <Pressable
               onPress={() => router.push('/settings' as Href)}
               style={{ marginRight: 16 }}
               accessibilityRole="button"
-              accessibilityLabel="Paramètres"
+              accessibilityLabel={tr("Paramètres")}
             >
               {({ pressed }) => (
                 <SymbolView
@@ -59,13 +60,13 @@ export default function TabLayout() {
       <Tabs.Screen
         name="sensors"
         options={{
-          title: 'Capteurs',
+          title: tr("Capteurs"),
         }}
       />
       <Tabs.Screen
         name="logs"
         options={{
-          title: 'Logs',
+          title: tr("Logs"),
           tabBarBadge: consecutiveErrors > 0 ? consecutiveErrors : undefined,
         }}
       />

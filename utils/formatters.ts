@@ -1,3 +1,4 @@
+import { intlLocale, tr } from '@/i18n';
 import { RESET_CONFIRMATION_WORD_LENGTH } from '@/constants/config';
 import type { GeoJSONPoint } from '@/types/api.types';
 import type { SensorType } from '@/types/sensor.types';
@@ -18,26 +19,26 @@ export function formatDuration(ms: number): string {
 export function formatRelativeTime(date: Date, now: Date = new Date()): string {
   const diffMs = now.getTime() - date.getTime();
   if (diffMs < 0) {
-    return 'À l\'instant';
+    return tr("À l'instant");
   }
 
   const seconds = Math.floor(diffMs / 1000);
   if (seconds < 60) {
-    return seconds <= 1 ? 'À l\'instant' : `Il y a ${seconds} s`;
+    return seconds <= 1 ? tr("À l'instant") : tr('Il y a {0} s', seconds);
   }
 
   const minutes = Math.floor(seconds / 60);
   if (minutes < 60) {
-    return `Il y a ${minutes} min`;
+    return tr('Il y a {0} min', minutes);
   }
 
   const hours = Math.floor(minutes / 60);
   if (hours < 24) {
-    return `Il y a ${hours} h`;
+    return tr('Il y a {0} h', hours);
   }
 
   const days = Math.floor(hours / 24);
-  return `Il y a ${days} j`;
+  return tr('Il y a {0} j', days);
 }
 
 export function formatSensorValue(
@@ -69,7 +70,7 @@ export function formatSensorValue(
 }
 
 export function formatLogTimestamp(date: Date): string {
-  return date.toLocaleString('fr-FR', {
+  return date.toLocaleString(intlLocale(), {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',

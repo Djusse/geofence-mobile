@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { useEffect, useState } from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
 
@@ -51,7 +52,7 @@ export function ConfirmDialog({
           {requireWordConfirmation ? (
             <View style={styles.wordSection}>
               <Text style={styles.wordHint}>
-                Pour confirmer, tapez le mot :{' '}
+                {tr("Pour confirmer, tapez le mot :")}{' '}
                 <Text style={styles.wordValue}>{confirmationWord}</Text>
               </Text>
               <Input
@@ -60,7 +61,7 @@ export function ConfirmDialog({
                 onChangeText={setTypedWord}
                 autoCapitalize="characters"
                 autoCorrect={false}
-                placeholder="Mot de confirmation"
+                placeholder={tr("Mot de confirmation")}
               />
             </View>
           ) : null}

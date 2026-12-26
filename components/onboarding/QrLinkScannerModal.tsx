@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useEffect, useState } from 'react';
 import { Modal, Platform, StyleSheet, Text, View } from 'react-native';
@@ -34,9 +35,9 @@ export function QrLinkScannerModal({ visible, onClose, onScan }: QrLinkScannerMo
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.header}>
-          <Text style={styles.title}>Scanner le QR code</Text>
+          <Text style={styles.title}>{tr("Scanner le QR code")}</Text>
           <Text style={styles.subtitle}>
-            Pointez la caméra vers le QR code affiché sur la page Appareil Yowfencer.
+            {tr("Pointez la caméra vers le QR code affiché sur la page Appareil Yowfencer.")}
           </Text>
         </View>
 
@@ -58,14 +59,14 @@ export function QrLinkScannerModal({ visible, onClose, onScan }: QrLinkScannerMo
         ) : (
           <View style={styles.permissionBox}>
             <Text style={styles.permissionText}>
-              L&apos;accès à la caméra est nécessaire pour scanner le lien d&apos;envoi.
+              {tr("L'accès à la caméra est nécessaire pour scanner le lien d'envoi.")}
             </Text>
-            <Button title="Autoriser la caméra" onPress={() => void requestPermission()} />
+            <Button title={tr("Autoriser la caméra")} onPress={() => void requestPermission()} />
           </View>
         )}
 
         <View style={styles.footer}>
-          <Button title="Fermer" variant="secondary" onPress={onClose} />
+          <Button title={tr("Fermer")} variant="secondary" onPress={onClose} />
         </View>
       </SafeAreaView>
     </Modal>

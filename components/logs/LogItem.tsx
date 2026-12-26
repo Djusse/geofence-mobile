@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -21,7 +22,7 @@ interface LogItemProps {
 
 function getHttpCodeStyle(httpCode: number, errorMessage?: string): { color: string; label: string } {
   if (httpCode === 0 && errorMessage?.toLowerCase().includes('timeout')) {
-    return { color: colors.pause, label: 'Timeout' };
+    return { color: colors.pause, label: tr("Timeout") };
   }
   if (httpCode >= 200 && httpCode < 300) {
     return { color: colors.success, label: String(httpCode) };
@@ -48,10 +49,10 @@ function renderDeleteAction(onDelete: () => void) {
       style={styles.deleteAction}
       onPress={onDelete}
       accessibilityRole="button"
-      accessibilityLabel="Supprimer ce log"
+      accessibilityLabel={tr("Supprimer ce log")}
     >
       <Ionicons name="trash-outline" size={22} color={colors.white} />
-      <Text style={styles.deleteLabel}>Supprimer</Text>
+      <Text style={styles.deleteLabel}>{tr("Supprimer")}</Text>
     </Pressable>
   );
 }
@@ -80,7 +81,7 @@ export function LogItem({ log, expanded: expandedProp, onToggle, onDelete }: Log
         onPress={canExpand ? handleToggle : undefined}
         disabled={!canExpand}
         accessibilityRole={canExpand ? 'button' : undefined}
-        accessibilityLabel={`Log du ${formatLogTimestamp(log.timestamp)}`}
+        accessibilityLabel={tr("Log du {0}", formatLogTimestamp(log.timestamp))}
         accessibilityState={{ expanded: canExpand ? expanded : undefined }}
       >
         <View style={styles.header}>
@@ -94,12 +95,17 @@ export function LogItem({ log, expanded: expandedProp, onToggle, onDelete }: Log
             <Text style={styles.timestamp}>{formatLogTimestamp(log.timestamp)}</Text>
             <Text style={styles.summary}>
               {log.status === 'success'
-                ? `${log.measureCount} mesure${log.measureCount > 1 ? 's' : ''}${
+                ? [
+                    log.measureCount > 1 ? tr('{0} mesures', log.measureCount) : tr('{0} mesure', log.measureCount),
                     log.alertesDeclenchees
-                      ? ` · ${log.alertesDeclenchees} alerte${log.alertesDeclenchees > 1 ? 's' : ''}`
-                      : ''
-                  }`
-                : 'Échec d\'envoi'}
+                      ? log.alertesDeclenchees > 1
+                        ? tr('{0} alertes', log.alertesDeclenchees)
+                        : tr('{0} alerte', log.alertesDeclenchees)
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')
+                : tr("Échec d'envoi")}
             </Text>
           </View>
           {canExpand ? (
@@ -122,8 +128,9 @@ export function LogItem({ log, expanded: expandedProp, onToggle, onDelete }: Log
 
         {simulatedCount > 0 ? (
           <Text style={styles.simulatedSummary}>
-            {simulatedCount} mesure{simulatedCount > 1 ? 's' : ''} simulée
-            {simulatedCount > 1 ? 's' : ''} sur {log.measureCount}
+            {simulatedCount > 1
+              ? tr('{0} mesures simulées sur {1}', simulatedCount, log.measureCount)
+              : tr('{0} mesure simulée sur {1}', simulatedCount, log.measureCount)}
           </Text>
         ) : null}
 

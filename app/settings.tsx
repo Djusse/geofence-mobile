@@ -1,3 +1,4 @@
+import { setLocale, tr, useLocale } from '@/i18n';
 import * as WebBrowser from 'expo-web-browser';
 import { router, type Href } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -55,6 +56,7 @@ import { validateSendingLink } from '@/utils/validators';
 import { haptics } from '@/utils/haptics';
 
 export default function SettingsScreen() {
+  const locale = useLocale();
   const sendingLink = useAppStore((state) => state.sendingLink);
   const autoRestart = useAppStore((state) => state.autoRestart);
   const notificationsEnabled = useAppStore((state) => state.notificationsEnabled);
@@ -137,9 +139,9 @@ export default function SettingsScreen() {
 
     if (!targetValid) {
       Alert.alert(
-        'Lien invalide',
+        tr("Lien invalide"),
         MOCK_CONNECTIVITY_TEST
-          ? 'Le format du lien d\'envoi est incorrect.'
+          ? tr("Le format du lien d'envoi est incorrect.")
           : `Format attendu :\n${CANONICAL_LINK_HINT}`,
       );
       return;
@@ -152,8 +154,8 @@ export default function SettingsScreen() {
     if (!result.success) {
       setTestResult('error');
       haptics.error();
-      showToast(result.error ?? 'Impossible de contacter l\'API', 'error');
-      Alert.alert('Test échoué', result.error ?? 'Impossible de contacter l\'API.');
+      showToast(result.error ?? tr("Impossible de contacter l'API"), 'error');
+      Alert.alert(tr("Test échoué"), result.error ?? tr("Impossible de contacter l'API."));
       return;
     }
 
@@ -166,7 +168,7 @@ export default function SettingsScreen() {
     setTestResult('success');
     setLinkRevealed(false);
     haptics.success();
-    showToast('Lien d\'envoi mis à jour', 'success');
+    showToast(tr("Lien d'envoi mis à jour"), 'success');
   };
 
   const handleTestLink = async () => {
@@ -187,12 +189,12 @@ export default function SettingsScreen() {
     if (result.success) {
       haptics.success();
       showToast(
-        MOCK_CONNECTIVITY_TEST ? 'Connexion simulée' : 'Connexion réussie',
+        MOCK_CONNECTIVITY_TEST ? tr("Connexion simulée") : tr("Connexion réussie"),
         'success',
       );
     } else {
       haptics.error();
-      showToast(result.error ?? 'Connexion échouée', 'error');
+      showToast(result.error ?? tr("Connexion échouée"), 'error');
     }
   };
 
@@ -219,7 +221,7 @@ export default function SettingsScreen() {
             ? buildDeviceKindRejectionMessage(result.parsed.rejectedDeviceKind)
             : null;
         setQrRecap(null);
-        showToast(rejection ?? result.error ?? 'QR non reconnu', 'error');
+        showToast(rejection ?? result.error ?? tr("QR non reconnu"), 'error');
         haptics.error();
         return;
       }
@@ -230,13 +232,13 @@ export default function SettingsScreen() {
         showToast(buildQrImportSummaryMessage(result), 'success');
         if (result.permissionBlockedSensorIds.length > 0) {
           showToast(
-            'UUID configurés ; activez les capteurs après avoir accordé les permissions',
+            tr("UUID configurés ; activez les capteurs après avoir accordé les permissions"),
             'info',
           );
         }
       } else {
         setQrRecap(null);
-        showToast('Lien mis à jour depuis le QR code', 'info');
+        showToast(tr("Lien mis à jour depuis le QR code"), 'info');
       }
 
       if (result.connectivityTest) {
@@ -261,30 +263,30 @@ export default function SettingsScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <MockModeBanner />
-      <SectionHeader title="Connexion Yowfencer" />
+      <SectionHeader title={tr("Connexion Yowfencer")} />
       <View style={styles.section}>
         {!isEditingLink ? (
           <>
-            <Text style={styles.linkLabel}>Lien d'envoi</Text>
+            <Text style={styles.linkLabel}>{tr("Lien d'envoi")}</Text>
             <Text style={styles.linkValue}>{displayLink}</Text>
             <View style={styles.row}>
-              <Button title="Révéler" variant="secondary" onPress={handleRevealLink} style={styles.rowButton} />
+              <Button title={tr("Révéler")} variant="secondary" onPress={handleRevealLink} style={styles.rowButton} />
               <Button
-                title="Modifier"
+                title={tr("Modifier")}
                 variant="secondary"
                 onPress={startEditingLink}
                 style={styles.rowButton}
               />
             </View>
             <Button
-              title="Tester la connexion"
+              title={tr("Tester la connexion")}
               variant="ghost"
               loading={isTesting}
               onPress={() => void handleTestLink()}
             />
             {Platform.OS !== 'web' ? (
               <Button
-                title="Scanner QR configuration"
+                title={tr("Scanner QR configuration")}
                 variant="secondary"
                 loading={isApplyingQr}
                 disabled={isApplyingQr}
@@ -296,7 +298,7 @@ export default function SettingsScreen() {
         ) : (
           <>
             <Input
-              label="Nouveau lien d'envoi"
+              label={tr("Nouveau lien d'envoi")}
               value={editedLink}
               onChangeText={(text) => {
                 setEditedLink(text);
@@ -306,7 +308,7 @@ export default function SettingsScreen() {
               placeholder="{objetId}?apiKey=dev_..."
               error={
                 editedLink.trim() !== '' && !isEditedLinkValid
-                  ? `Format attendu : ${CANONICAL_LINK_HINT}`
+                  ? tr("Format attendu : {0}", CANONICAL_LINK_HINT)
                   : undefined
               }
               autoCapitalize="none"
@@ -314,13 +316,13 @@ export default function SettingsScreen() {
             />
             <View style={styles.row}>
               <Button
-                title="Annuler"
+                title={tr("Annuler")}
                 variant="secondary"
                 onPress={() => setIsEditingLink(false)}
                 style={styles.rowButton}
               />
               <Button
-                title="Enregistrer"
+                title={tr("Enregistrer")}
                 loading={isTesting}
                 onPress={() => void handleSaveLink()}
                 style={styles.rowButton}
@@ -334,9 +336,9 @@ export default function SettingsScreen() {
             label={
               testResult === 'success'
                 ? MOCK_CONNECTIVITY_TEST
-                  ? 'Connexion simulée'
-                  : 'Connexion OK'
-                : 'Connexion échouée'
+                  ? tr("Connexion simulée")
+                  : tr("Connexion OK")
+                : tr("Connexion échouée")
             }
             variant={testResult === 'success' ? 'success' : 'error'}
             style={styles.testBadge}
@@ -354,11 +356,11 @@ export default function SettingsScreen() {
         }}
       />
 
-      <SectionHeader title="Comportement" />
+      <SectionHeader title={tr("Comportement")} />
       <View style={styles.section}>
-        <Text style={styles.intervalLabel}>Intervalle d&apos;envoi de l&apos;appareil</Text>
+        <Text style={styles.intervalLabel}>{tr("Intervalle d'envoi de l'appareil")}</Text>
         <Text style={styles.intervalHint}>
-          Tous les paramètres actifs sont envoyés ensemble à chaque intervalle (1 requête HTTP).
+          {tr("Tous les paramètres actifs sont envoyés ensemble à chaque intervalle (1 requête HTTP).")}
         </Text>
         <FrequencyPicker
           value={transmissionIntervalSeconds}
@@ -368,12 +370,11 @@ export default function SettingsScreen() {
         />
         {transmissionIntervalLockedByQr ? (
           <Text style={styles.intervalLockHint}>
-            Intervalle imposé par le dispositif : il a été transmis par le QR de configuration et
-            ne peut plus être modifié ici. Scannez un nouveau QR pour le changer.
+            {tr("Intervalle imposé par le dispositif : il a été transmis par le QR de configuration et ne peut plus être modifié ici. Scannez un nouveau QR pour le changer.")}
           </Text>
         ) : null}
         <View style={styles.toggleRow}>
-          <Text style={styles.toggleLabel}>Notifications d'erreurs</Text>
+          <Text style={styles.toggleLabel}>{tr("Notifications d'erreurs")}</Text>
           <Switch
             value={notificationsEnabled}
             onValueChange={(value) => void setNotificationsEnabled(value)}
@@ -382,7 +383,7 @@ export default function SettingsScreen() {
           />
         </View>
         <View style={styles.toggleRow}>
-          <Text style={styles.toggleLabel}>Démarrage automatique</Text>
+          <Text style={styles.toggleLabel}>{tr("Démarrage automatique")}</Text>
           <Switch
             value={autoRestart}
             onValueChange={(value) => void setAutoRestart(value)}
@@ -392,7 +393,7 @@ export default function SettingsScreen() {
         </View>
       </View>
 
-      <SectionHeader title="Permissions" />
+      <SectionHeader title={tr("Permissions")} />
       <View style={styles.section}>
         {permissionStatuses
           ? ALL_SENSOR_PERMISSIONS.map((permission) => {
@@ -412,30 +413,41 @@ export default function SettingsScreen() {
         {permissionStatuses?.location_foreground === 'granted' &&
         permissionStatuses.location_background !== 'granted' ? (
           <Text style={styles.permissionWarning}>
-            Seul l'accès « Lors de l'utilisation » est accordé. Le GPS ne fonctionnera pas en
-            arrière-plan.
+            {tr("Seul l'accès « Lors de l'utilisation » est accordé. Le GPS ne fonctionnera pas en arrière-plan.")}
           </Text>
         ) : null}
 
         <Button
-          title="Demander les notifications"
+          title={tr("Demander les notifications")}
           variant="ghost"
           onPress={() => void requestNotificationPermission().then(() => refreshPermissions())}
         />
       </View>
 
-      <SectionHeader title="À propos" />
+      <SectionHeader title={tr("Langue")} />
       <View style={styles.section}>
-        <Text style={styles.aboutText}>Version {APP_VERSION}</Text>
+        {(['fr', 'en'] as const).map((choice) => (
+          <Button
+            key={choice}
+            title={choice === 'fr' ? 'Français' : 'English'}
+            variant={locale === choice ? 'primary' : 'ghost'}
+            onPress={() => void setLocale(choice)}
+          />
+        ))}
+      </View>
+
+      <SectionHeader title={tr("À propos")} />
+      <View style={styles.section}>
+        <Text style={styles.aboutText}>{tr("Version ")}{APP_VERSION}</Text>
         <Button
-          title="Documentation Yowfencer"
+          title={tr("Documentation Yowfencer")}
           variant="ghost"
           onPress={() => void WebBrowser.openBrowserAsync('https://geofence.io/docs')}
         />
       </View>
 
       <Button
-        title="Réinitialiser l'app"
+        title={tr("Réinitialiser l'app")}
         variant="danger"
         onPress={() => setResetVisible(true)}
         style={styles.resetButton}
@@ -443,10 +455,10 @@ export default function SettingsScreen() {
 
       <ConfirmDialog
         visible={resetVisible}
-        title="Réinitialisation complète"
-        message="Cette action supprime le lien, les paramètres, les capteurs et l'historique."
-        confirmText="Réinitialiser"
-        cancelText="Annuler"
+        title={tr("Réinitialisation complète")}
+        message={tr("Cette action supprime le lien, les paramètres, les capteurs et l'historique.")}
+        confirmText={tr('Réinitialiser')}
+        cancelText={tr('Annuler')}
         variant="danger"
         requireWordConfirmation
         confirmationWord={resetWord}

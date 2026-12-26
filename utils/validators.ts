@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { ALLOW_LOCAL_DEV_SENDING_LINK, TRUSTED_HTTP_HOSTS } from '@/constants/config';
 
 const HTTPS_PROTOCOL = 'https:';
@@ -102,13 +103,13 @@ export function validateNumericRange(min: unknown, max: unknown): NumericRangeEr
   const maxNum = toFiniteNumber(max);
 
   if (minNum === null) {
-    errors.min = 'Entrez un nombre valide.';
+    errors.min = tr("Entrez un nombre valide.");
   }
   if (maxNum === null) {
-    errors.max = 'Entrez un nombre valide.';
+    errors.max = tr("Entrez un nombre valide.");
   }
   if (minNum !== null && maxNum !== null && minNum >= maxNum) {
-    errors.max = 'La valeur max doit être supérieure à la valeur min.';
+    errors.max = tr("La valeur max doit être supérieure à la valeur min.");
   }
 
   return errors;
@@ -138,22 +139,22 @@ function validateCoordinatePair(
   const minNum = toFiniteNumber(minValue);
   const maxNum = toFiniteNumber(maxValue);
 
-  const rangeMessage = `Valeur attendue entre ${bounds.min} et ${bounds.max} (${unitLabel}).`;
+  const rangeMessage = tr("Valeur attendue entre {0} et {1} ({2}).", bounds.min, bounds.max, unitLabel);
 
   if (minNum === null) {
-    result.minError = 'Entrez un nombre valide.';
+    result.minError = tr("Entrez un nombre valide.");
   } else if (minNum < bounds.min || minNum > bounds.max) {
     result.minError = rangeMessage;
   }
 
   if (maxNum === null) {
-    result.maxError = 'Entrez un nombre valide.';
+    result.maxError = tr("Entrez un nombre valide.");
   } else if (maxNum < bounds.min || maxNum > bounds.max) {
     result.maxError = rangeMessage;
   }
 
   if (!result.minError && !result.maxError && minNum !== null && maxNum !== null && minNum >= maxNum) {
-    result.maxError = 'Le max doit être supérieur au min.';
+    result.maxError = tr("Le max doit être supérieur au min.");
   }
 
   return result;
@@ -186,7 +187,7 @@ export function validateGeospatialBounds(input: GeospatialBoundsInput): Geospati
 export function validateStringValues(values: readonly string[] | undefined): string | null {
   const cleaned = (values ?? []).map((value) => value.trim()).filter(Boolean);
   if (cleaned.length === 0) {
-    return 'Renseignez au moins une valeur possible.';
+    return tr("Renseignez au moins une valeur possible.");
   }
   return null;
 }

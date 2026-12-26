@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { useCallback, useMemo, useState } from 'react';
 import {
   FlatList,
@@ -29,18 +30,18 @@ const EMPTY_CONFIG: Record<
   }
 > = {
   all: {
-    title: 'Aucun envoi effectué',
-    description: 'Démarrez la transmission depuis le dashboard pour voir l\'historique ici.',
+    get title() { return tr("Aucun envoi effectué"); },
+    get description() { return tr("Démarrez la transmission depuis le dashboard pour voir l'historique ici."); },
     icon: 'list-outline',
   },
   success: {
-    title: 'Aucun envoi réussi',
-    description: 'Les envois réussis apparaîtront ici une fois la transmission active.',
+    get title() { return tr("Aucun envoi réussi"); },
+    get description() { return tr("Les envois réussis apparaîtront ici une fois la transmission active."); },
     icon: 'checkmark-circle-outline',
   },
   error: {
-    title: 'Aucune erreur enregistrée',
-    description: 'Tout fonctionne correctement pour le moment.',
+    get title() { return tr("Aucune erreur enregistrée"); },
+    get description() { return tr("Tout fonctionne correctement pour le moment."); },
     icon: 'alert-circle-outline',
   },
 };
@@ -91,7 +92,7 @@ export default function LogsScreen() {
         return next;
       });
       haptics.light();
-      showToast('Entrée supprimée', 'info');
+      showToast(tr("Entrée supprimée"), 'info');
     },
     [removeLog],
   );
@@ -105,21 +106,21 @@ export default function LogsScreen() {
     <View style={styles.listHeader}>
       <LogFilter value={activeFilter} onChange={setActiveFilter} counts={counts} />
       <LogSummaryBanner logs={logs} />
-      <Text style={styles.footerNote}>Les logs sont en mémoire uniquement · Glissez pour supprimer</Text>
+      <Text style={styles.footerNote}>{tr("Les logs sont en mémoire uniquement · Glissez pour supprimer")}</Text>
     </View>
   );
 
   return (
     <GestureHandlerRootView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Historique</Text>
+        <Text style={styles.title}>{tr("Historique")}</Text>
         <Pressable
           onPress={() => setConfirmClearVisible(true)}
           accessibilityRole="button"
-          accessibilityLabel="Effacer tout l'historique"
+          accessibilityLabel={tr("Effacer tout l'historique")}
           style={styles.clearPressable}
         >
-          <Text style={styles.clearButton}>Effacer</Text>
+          <Text style={styles.clearButton}>{tr("Effacer")}</Text>
         </Pressable>
       </View>
 
@@ -156,16 +157,16 @@ export default function LogsScreen() {
 
       <ConfirmDialog
         visible={confirmClearVisible}
-        title="Effacer l'historique"
-        message="Supprimer tous les logs d'envoi ? Cette action est irréversible."
-        confirmText="Effacer"
-        cancelText="Annuler"
+        title={tr("Effacer l'historique")}
+        message={tr("Supprimer tous les logs d'envoi ? Cette action est irréversible.")}
+        confirmText={tr('Effacer')}
+        cancelText={tr('Annuler')}
         variant="danger"
         onConfirm={() => {
           clearLogs();
           setExpandedIds(new Set());
           setConfirmClearVisible(false);
-          showToast('Historique effacé', 'info');
+          showToast(tr("Historique effacé"), 'info');
         }}
         onCancel={() => setConfirmClearVisible(false)}
       />

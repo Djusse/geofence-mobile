@@ -1,4 +1,5 @@
 import { SymbolView } from 'expo-symbols';
+import { msg, tr } from '@/i18n';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,8 +9,9 @@ import { borderRadius, colors, spacing, typography } from '@/constants/theme';
 import { haptics } from '@/utils/haptics';
 
 const APP_NAME = 'Yowfencer';
-const APP_TAGLINE =
-  'Transformez votre smartphone en capteur IoT et envoyez vos mesures à la plateforme Yowfencer.';
+const APP_TAGLINE = msg(
+  'Transformez votre smartphone en capteur IoT et envoyez vos mesures à la plateforme Yowfencer.',
+);
 
 interface OnboardingIntroProps {
   onContinue: () => void;
@@ -34,18 +36,18 @@ export function OnboardingIntro({ onContinue }: OnboardingIntroProps) {
           </Animated.Text>
 
           <Animated.Text entering={FadeInDown.delay(350).duration(500)} style={styles.tagline}>
-            {APP_TAGLINE}
+            {tr(APP_TAGLINE)}
           </Animated.Text>
         </Animated.View>
 
         <Animated.View entering={FadeInUp.delay(500).duration(500)} style={styles.footer}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Continuer vers la configuration"
+            accessibilityLabel={tr("Continuer vers la configuration")}
             onPress={handleContinue}
             style={({ pressed }) => [styles.ctaButton, pressed && styles.ctaPressed]}
           >
-            <Text style={styles.ctaLabel}>Continuer</Text>
+            <Text style={styles.ctaLabel}>{tr("Continuer")}</Text>
             <SymbolView
               name={{ ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' }}
               size={20}
@@ -53,7 +55,7 @@ export function OnboardingIntro({ onContinue }: OnboardingIntroProps) {
             />
           </Pressable>
 
-          <Text style={styles.hint}>Configuration en quelques étapes</Text>
+          <Text style={styles.hint}>{tr("Configuration en quelques étapes")}</Text>
         </Animated.View>
       </View>
     </SafeAreaView>

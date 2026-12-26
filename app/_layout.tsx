@@ -1,3 +1,4 @@
+import { restoreLocale, tr, useLocale } from '@/i18n';
 import { useFonts } from 'expo-font';
 import { DefaultTheme, Stack, ThemeProvider, router, type Href } from 'expo-router';
 import * as ScreenOrientation from 'expo-screen-orientation';
@@ -33,9 +34,14 @@ const LightTheme = {
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const locale = useLocale();
   const [loaded, error] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
   });
+
+  useEffect(() => {
+    void restoreLocale();
+  }, []);
 
   useEffect(() => {
     if (error) throw error;
@@ -76,8 +82,9 @@ export default function RootLayout() {
     return null;
   }
 
+  // La clé redessine tous les écrans au changement de langue.
   return (
-    <ThemeProvider value={LightTheme}>
+    <ThemeProvider key={locale} value={LightTheme}>
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />
@@ -85,11 +92,11 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen
           name="settings"
-          options={{ presentation: 'modal', headerShown: true, title: 'Paramètres' }}
+          options={{ presentation: 'modal', headerShown: true, title: tr("Paramètres") }}
         />
         <Stack.Screen
           name="sensor/[id]"
-          options={{ presentation: 'modal', headerShown: true, title: 'Détail capteur' }}
+          options={{ presentation: 'modal', headerShown: true, title: tr("Détail capteur") }}
         />
       </Stack>
       <ToastHost />

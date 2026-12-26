@@ -1,3 +1,5 @@
+import { tr } from '@/i18n';
+
 export type SensorPermissionType =
   | 'location_foreground'
   | 'location_background'
@@ -14,14 +16,10 @@ const LOCATION_SENSOR_IDS = new Set([
 const MOTION_SENSOR_IDS = new Set(['accelerometre']);
 
 const PERMISSION_EXPLANATIONS: Record<SensorPermissionType, string> = {
-  location_foreground:
-    'La localisation est nécessaire pour collecter la position GPS et la vitesse de déplacement.',
-  location_background:
-    'L\'accès à la localisation en arrière-plan permet de continuer la transmission lorsque l\'écran est éteint.',
-  motion:
-    'Les capteurs de mouvement sont utilisés pour mesurer l\'accélération du téléphone.',
-  notifications:
-    'Les notifications locales vous alertent après plusieurs échecs d\'envoi consécutifs.',
+  get location_foreground() { return tr("La localisation est nécessaire pour collecter la position GPS et la vitesse de déplacement."); },
+  get location_background() { return tr("L'accès à la localisation en arrière-plan permet de continuer la transmission lorsque l'écran est éteint."); },
+  get motion() { return tr("Les capteurs de mouvement sont utilisés pour mesurer l'accélération du téléphone."); },
+  get notifications() { return tr("Les notifications locales vous alertent après plusieurs échecs d'envoi consécutifs."); },
 };
 
 export function getSensorPermissions(sensorId: string): SensorPermissionType[] {

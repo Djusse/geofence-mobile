@@ -22,3 +22,10 @@ jest.mock('react-native-reanimated', () => {
   Reanimated.default.call = () => {};
   return Reanimated;
 });
+
+// Les tests vérifient les textes français, quelle que soit la langue de la machine.
+jest.mock('@/i18n', () => {
+  const actual = jest.requireActual('@/i18n');
+  void actual.setLocale('fr');
+  return actual;
+});

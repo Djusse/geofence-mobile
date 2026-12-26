@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { useMemo, useState } from 'react';
 import {
   Modal,
@@ -92,10 +93,10 @@ export function CreateFictiveSensorModal({
     const errors: FieldErrors = {};
 
     if (!trimmedName) {
-      errors.name = 'Le nom du capteur est requis.';
+      errors.name = tr("Le nom du capteur est requis.");
     }
     if (!validateParameterId(trimmedParamId)) {
-      errors.parametreId = 'ID paramètre requis (sans espaces).';
+      errors.parametreId = tr("ID paramètre requis (sans espaces).");
     }
 
     if (type === 'NUMERIQUE') {
@@ -168,35 +169,35 @@ export function CreateFictiveSensorModal({
       <View style={styles.overlay}>
         <View style={styles.dialog}>
           <ScrollView contentContainerStyle={styles.content}>
-            <Text style={styles.title}>Nouveau capteur fictif</Text>
+            <Text style={styles.title}>{tr("Nouveau capteur fictif")}</Text>
             <Text style={styles.subtitle}>
-              Génère des données simulées et les envoie à Yowfencer via l'ID paramètre.
+              {tr("Génère des données simulées et les envoie à Yowfencer via l'ID paramètre.")}
             </Text>
 
             <Input
-              label="Nom du capteur"
+              label={tr("Nom du capteur")}
               value={name}
               onChangeText={(text) => {
                 setName(text);
                 clearFieldError('name');
               }}
-              placeholder="ex. Température simulée"
+              placeholder={tr("ex. Température simulée")}
               error={fieldErrors.name}
             />
             <Input
-              label="ID paramètre Yowfencer"
+              label={tr("ID paramètre Yowfencer")}
               value={parametreId}
               onChangeText={(text) => {
                 setParametreId(text);
                 clearFieldError('parametreId');
               }}
-              placeholder="ex. param_temp_sim"
+              placeholder={tr("ex. param_temp_sim")}
               autoCapitalize="none"
               autoCorrect={false}
               error={fieldErrors.parametreId}
             />
 
-            <Text style={styles.sectionLabel}>Type de donnée</Text>
+            <Text style={styles.sectionLabel}>{tr("Type de donnée")}</Text>
             <View style={styles.typeRow}>
               {SENSOR_TYPES.map((sensorType) => (
                 <Pressable
@@ -219,11 +220,11 @@ export function CreateFictiveSensorModal({
 
             {type === 'NUMERIQUE' ? (
               <>
-                <Input label="Unité (optionnel)" value={unit} onChangeText={setUnit} placeholder="ex. °C" />
+                <Input label={tr("Unité (optionnel)")} value={unit} onChangeText={setUnit} placeholder="ex. °C" />
                 <View style={styles.row}>
                   <View style={styles.half}>
                     <Input
-                      label="Min"
+                      label={tr("Min")}
                       value={min}
                       onChangeText={(text) => {
                         setMin(text);
@@ -236,7 +237,7 @@ export function CreateFictiveSensorModal({
                   </View>
                   <View style={styles.half}>
                     <Input
-                      label="Max"
+                      label={tr("Max")}
                       value={max}
                       onChangeText={(text) => {
                         setMax(text);
@@ -252,13 +253,13 @@ export function CreateFictiveSensorModal({
 
             {type === 'CHAINE' ? (
               <Input
-                label="Valeurs possibles (virgules)"
+                label={tr("Valeurs possibles (virgules)")}
                 value={possibleValues}
                 onChangeText={(text) => {
                   setPossibleValues(text);
                   clearFieldError('possibleValues');
                 }}
-                placeholder="actif, inactif, maintenance"
+                placeholder={tr("actif, inactif, maintenance")}
                 autoCapitalize="none"
                 autoCorrect={false}
                 error={fieldErrors.possibleValues}
@@ -270,7 +271,7 @@ export function CreateFictiveSensorModal({
                 <View style={styles.row}>
                   <View style={styles.half}>
                     <Input
-                      label="Lat min"
+                      label={tr("Lat min")}
                       value={latMin}
                       onChangeText={(text) => {
                         setLatMin(text);
@@ -283,7 +284,7 @@ export function CreateFictiveSensorModal({
                   </View>
                   <View style={styles.half}>
                     <Input
-                      label="Lat max"
+                      label={tr("Lat max")}
                       value={latMax}
                       onChangeText={(text) => {
                         setLatMax(text);
@@ -297,7 +298,7 @@ export function CreateFictiveSensorModal({
                 <View style={styles.row}>
                   <View style={styles.half}>
                     <Input
-                      label="Lng min"
+                      label={tr("Lng min")}
                       value={lngMin}
                       onChangeText={(text) => {
                         setLngMin(text);
@@ -310,7 +311,7 @@ export function CreateFictiveSensorModal({
                   </View>
                   <View style={styles.half}>
                     <Input
-                      label="Lng max"
+                      label={tr("Lng max")}
                       value={lngMax}
                       onChangeText={(text) => {
                         setLngMax(text);
@@ -325,12 +326,12 @@ export function CreateFictiveSensorModal({
             ) : null}
 
             {hasErrors(fieldErrors) ? (
-              <Text style={styles.error}>Corrigez les champs en rouge avant de créer le capteur.</Text>
+              <Text style={styles.error}>{tr("Corrigez les champs en rouge avant de créer le capteur.")}</Text>
             ) : null}
 
             <View style={styles.actions}>
-              <Button title="Annuler" variant="secondary" onPress={handleClose} style={styles.actionButton} />
-              <Button title="Créer" onPress={handleCreate} style={styles.actionButton} />
+              <Button title={tr("Annuler")} variant="secondary" onPress={handleClose} style={styles.actionButton} />
+              <Button title={tr("Créer")} onPress={handleCreate} style={styles.actionButton} />
             </View>
           </ScrollView>
         </View>

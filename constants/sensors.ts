@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import type { CreateCustomSensorInput, SensorConfig } from '@/types/sensor.types';
 import {
   createCustomSensorId,
@@ -8,8 +9,8 @@ import {
 const SENSOR_CATALOG_TEMPLATE: Omit<SensorConfig, 'lastValue' | 'lastReadTime'>[] = [
   {
     id: 'gps_position',
-    name: 'Position GPS',
-    description: 'Coordonnées géographiques précises',
+    get name() { return tr("Position GPS"); },
+    get description() { return tr("Coordonnées géographiques précises"); },
     icon: 'location',
     type: 'GEOSPATIAL',
     category: 'location',
@@ -22,7 +23,7 @@ const SENSOR_CATALOG_TEMPLATE: Omit<SensorConfig, 'lastValue' | 'lastReadTime'>[
   {
     id: 'gps_vitesse',
     name: 'Vitesse',
-    description: 'Vitesse de déplacement',
+    get description() { return tr("Vitesse de déplacement"); },
     icon: 'speedometer',
     type: 'NUMERIQUE',
     unit: 'km/h',
@@ -36,7 +37,7 @@ const SENSOR_CATALOG_TEMPLATE: Omit<SensorConfig, 'lastValue' | 'lastReadTime'>[
   {
     id: 'gps_altitude',
     name: 'Altitude',
-    description: 'Altitude au-dessus du niveau de la mer',
+    get description() { return tr("Altitude au-dessus du niveau de la mer"); },
     icon: 'trending-up',
     type: 'NUMERIQUE',
     unit: 'm',
@@ -50,7 +51,7 @@ const SENSOR_CATALOG_TEMPLATE: Omit<SensorConfig, 'lastValue' | 'lastReadTime'>[
   {
     id: 'gps_cap',
     name: 'Cap / Direction',
-    description: 'Direction de déplacement (0° = Nord)',
+    get description() { return tr("Direction de déplacement (0° = Nord)"); },
     icon: 'compass',
     type: 'NUMERIQUE',
     unit: '°',
@@ -63,8 +64,8 @@ const SENSOR_CATALOG_TEMPLATE: Omit<SensorConfig, 'lastValue' | 'lastReadTime'>[
   },
   {
     id: 'accelerometre',
-    name: 'Accélération',
-    description: "Force d'accélération sur 3 axes",
+    get name() { return tr("Accélération"); },
+    get description() { return tr("Force d'accélération sur 3 axes"); },
     icon: 'pulse',
     type: 'NUMERIQUE',
     unit: 'm/s²',
@@ -77,8 +78,8 @@ const SENSOR_CATALOG_TEMPLATE: Omit<SensorConfig, 'lastValue' | 'lastReadTime'>[
   },
   {
     id: 'batterie',
-    name: 'Niveau de batterie',
-    description: 'Pourcentage de charge restante',
+    get name() { return tr("Niveau de batterie"); },
+    get description() { return tr("Pourcentage de charge restante"); },
     icon: 'battery-charging',
     type: 'NUMERIQUE',
     unit: '%',
@@ -91,8 +92,8 @@ const SENSOR_CATALOG_TEMPLATE: Omit<SensorConfig, 'lastValue' | 'lastReadTime'>[
   },
   {
     id: 'batterie_etat',
-    name: 'État de charge',
-    description: 'État actuel de la charge',
+    get name() { return tr("État de charge"); },
+    get description() { return tr("État actuel de la charge"); },
     icon: 'battery-half',
     type: 'CHAINE',
     category: 'system',
@@ -104,8 +105,8 @@ const SENSOR_CATALOG_TEMPLATE: Omit<SensorConfig, 'lastValue' | 'lastReadTime'>[
   },
   {
     id: 'reseau_type',
-    name: 'Type de connexion',
-    description: 'Type de réseau actif',
+    get name() { return tr("Type de connexion"); },
+    get description() { return tr("Type de réseau actif"); },
     icon: 'wifi',
     type: 'CHAINE',
     category: 'system',
@@ -129,18 +130,18 @@ export const SENSOR_CATEGORY_ORDER = [
 ] as const;
 
 export const SENSOR_CATEGORY_LABELS: Record<(typeof SENSOR_CATEGORY_ORDER)[number], string> = {
-  custom: 'Capteurs fictifs',
+  get custom() { return tr("Capteurs fictifs"); },
   location: 'Localisation',
   motion: 'Mouvement',
-  system: 'Système',
+  get system() { return tr("Système"); },
 };
 
 export const CUSTOM_SENSOR_FREQUENCY_OPTIONS = [5, 10, 30, 60, 300] as const;
 
 export const SENSOR_TYPE_LABELS: Record<SensorConfig['type'], string> = {
-  NUMERIQUE: 'Numérique',
-  GEOSPATIAL: 'Géospatial',
-  CHAINE: 'Chaîne',
+  get NUMERIQUE() { return tr("Numérique"); },
+  get GEOSPATIAL() { return tr("Géospatial"); },
+  get CHAINE() { return tr("Chaîne"); },
 };
 
 /** Retourne une copie mutable du catalogue pour l'état applicatif. */
@@ -161,7 +162,7 @@ export function buildCustomSensor(input: CreateCustomSensorInput): SensorConfig 
   return {
     id: createCustomSensorId(),
     name: input.name.trim(),
-    description: 'Capteur fictif — données simulées vers Yowfencer',
+    description: tr("Capteur fictif — données simulées vers Yowfencer"),
     icon: getIconForSensorType(input.type),
     type: input.type,
     unit: input.unit?.trim() || undefined,

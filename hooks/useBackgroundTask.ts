@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Platform } from 'react-native';
 
@@ -37,12 +38,12 @@ export function useBackgroundTask() {
     const { sensors, activeSensorIds } = useSensorStore.getState();
 
     if (!networkStatus.connected) {
-      setLastError('Réseau indisponible');
+      setLastError(tr("Réseau indisponible"));
       return false;
     }
 
     if (activeSensorIds.length === 0) {
-      setLastError('Aucun capteur actif');
+      setLastError(tr("Aucun capteur actif"));
       return false;
     }
 
@@ -51,17 +52,17 @@ export function useBackgroundTask() {
 
     if (shouldWarnIosBackgroundFrequency(intervalSeconds)) {
       Alert.alert(
-        'Fréquence élevée sur iOS',
-        'Les fréquences inférieures à 15 minutes ne sont fiables qu\'au premier plan. La transmission en arrière-plan utilisera un intervalle minimum de 15 minutes.',
+        tr("Fréquence élevée sur iOS"),
+        tr("Les fréquences inférieures à 15 minutes ne sont fiables qu'au premier plan. La transmission en arrière-plan utilisera un intervalle minimum de 15 minutes."),
       );
     }
 
     const registered = await registerBackgroundTask(intervalSeconds);
     if (!registered) {
       const message =
-        'Impossible d\'activer le mode arrière-plan. La transmission ne fonctionnera qu\'au premier plan.';
+        tr("Impossible d'activer le mode arrière-plan. La transmission ne fonctionnera qu'au premier plan.");
       setLastError(message);
-      Alert.alert('Erreur de configuration', message);
+      Alert.alert(tr("Erreur de configuration"), message);
       return false;
     }
 
