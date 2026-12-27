@@ -1,3 +1,5 @@
+import { createDefaultSensors } from '@/constants/sensors';
+import { rangeFromLimits } from '@/services/sensors/simulationService';
 import {
   buildBatchPayload,
   generateSimulatedValue,
@@ -89,6 +91,30 @@ describe('sensorService', () => {
       expect(value).toBeGreaterThanOrEqual(10);
       expect(value).toBeLessThanOrEqual(20);
     }
+  });
+
+  it('picks a range around the alert limits', () => {
+    expect(rangeFromLimits({ min: 200, max: 800 })).toEqual({ min: 140, max: 860 });
+    expect(rangeFromLimits({ max: 45 })).toEqual({ min: 0, max: 49.5 });
+    expect(rangeFromLimits({ min: 20 }, '%')).toEqual({ min: 12, max: 100 });
+    expect(rangeFromLimits({ max: 100 }, '%')).toEqual({ min: 0, max: 100 });
+    expect(rangeFromLimits({ min: 200 })).toEqual({ min: 180, max: 400 });
+    expect(rangeFromLimits({ min: -25, max: -18 })).toEqual({ min: -25.7, max: -17.3 });
+    expect(rangeFromLimits({ max: -18 })).toEqual({ min: -36, max: -16.2 });
+    expect(rangeFromLimits({ min: 0 })).toEqual({ min: 0, max: 10 });
+  });
+
+  it('stays mostly inside the limits but crosses them sometimes', () => {
+    const sensor: SensorConfig = { ...createDefaultSensors()[1], type: 'NUMERIQUE', isCustom: true,
+      simulationConfig: { enabled: true, min: 140, max: 860 } };
+    let outside = 0;
+    for (let i = 0; i < 20000; i += 1) {
+      const value = generateSimulatedValue(sensor) as number;
+      sensor.lastValue = value;
+      if (value < 200 || value > 800) outside += 1;
+    }
+    expect(outside / 20000).toBeGreaterThan(0.05);
+    expect(outside / 20000).toBeLessThan(0.3);
   });
 
   it('builds a valid batch payload', () => {

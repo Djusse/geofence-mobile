@@ -10,6 +10,8 @@ export interface SimulationConfig {
   enabled: boolean;
   min?: number;
   max?: number;
+  /** Limites d'alerte reçues du QR : `min` et `max` en découlent. */
+  limits?: { min?: number; max?: number };
   possibleValues?: string[];
   latMin?: number;
   latMax?: number;

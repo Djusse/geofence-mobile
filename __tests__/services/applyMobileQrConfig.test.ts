@@ -148,6 +148,31 @@ describe('applyMobileQrConfig', () => {
     expect(customs[0].simulationConfig).toMatchObject({ min: 20, max: 30 });
   });
 
+  it('simulates around the alert limits, and follows them when they change', async () => {
+    const withLimits = (limites?: { min?: number; max?: number }) =>
+      buildConfig({
+        capteursCatalogue: [],
+        capteursFictifs: [
+          { parametreId: '7c9e6679-7425-40de-944b-e07fc1f90ae7', parametreNom: 'Pression', type: 'NUMERIQUE', activer: true, limites },
+        ],
+      });
+    const simulation = () =>
+      useSensorStore.getState().sensors.find((sensor) => sensor.isCustom)!.simulationConfig;
+
+    await applyMobileQrConfig(withLimits({ min: 200, max: 800 }));
+    expect(simulation()).toMatchObject({ enabled: true, min: 140, max: 860 });
+
+    useSensorStore.getState().setSimulationConfig(
+      useSensorStore.getState().sensors.find((sensor) => sensor.isCustom)!.id,
+      { ...simulation()!, min: 300, max: 400 },
+    );
+    await applyMobileQrConfig(withLimits({ min: 200, max: 800 }));
+    expect(simulation()).toMatchObject({ min: 300, max: 400 });
+
+    await applyMobileQrConfig(withLimits({ min: 2, max: 8 }));
+    expect(simulation()).toMatchObject({ min: 1.4, max: 8.6 });
+  });
+
   it('deduplicates fictif creation by parametreId on re-import', async () => {
     await applyMobileQrConfig(buildConfig());
     const countAfterFirst = useSensorStore.getState().sensors.filter((s) => s.isCustom).length;

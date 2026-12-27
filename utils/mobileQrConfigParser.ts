@@ -23,6 +23,11 @@ export interface MobileQrDispositif {
   appairage?: string;
 }
 
+export interface MobileQrLimites {
+  min?: number;
+  max?: number;
+}
+
 export interface MobileQrCatalogueEntry {
   capteurId: string;
   parametreId: string;
@@ -30,6 +35,8 @@ export interface MobileQrCatalogueEntry {
   type: MobileQrParametreType;
   activer: boolean;
   valeursPossibles?: string[];
+  /** Limites d'alerte du paramètre, pour simuler des valeurs réalistes. */
+  limites?: MobileQrLimites;
 }
 
 export interface MobileQrFictifEntry {
@@ -39,6 +46,8 @@ export interface MobileQrFictifEntry {
   unite?: string;
   activer: boolean;
   valeursPossibles?: string[];
+  /** Limites d'alerte du paramètre, pour simuler des valeurs réalistes. */
+  limites?: MobileQrLimites;
 }
 
 export interface MobileQrConfigPayload {
@@ -219,6 +228,18 @@ function parseValeursPossibles(value: unknown): string[] | undefined {
   return values.length > 0 ? values : undefined;
 }
 
+function parseLimites(value: unknown): MobileQrLimites | undefined {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+  const { min, max } = value;
+  const limites: MobileQrLimites = {
+    ...(typeof min === 'number' && Number.isFinite(min) ? { min } : {}),
+    ...(typeof max === 'number' && Number.isFinite(max) ? { max } : {}),
+  };
+  return Object.keys(limites).length > 0 ? limites : undefined;
+}
+
 function parseCatalogueEntry(value: unknown): MobileQrCatalogueEntry | null {
   if (!isRecord(value)) {
     return null;
@@ -238,6 +259,7 @@ function parseCatalogueEntry(value: unknown): MobileQrCatalogueEntry | null {
     type: value.type,
     activer: value.activer !== false,
     valeursPossibles: parseValeursPossibles(value.valeursPossibles),
+    limites: parseLimites(value.limites),
   };
 }
 
@@ -259,6 +281,7 @@ function parseFictifEntry(value: unknown): MobileQrFictifEntry | null {
     unite: isNonEmptyString(value.unite) ? value.unite.trim() : undefined,
     activer: value.activer !== false,
     valeursPossibles: parseValeursPossibles(value.valeursPossibles),
+    limites: parseLimites(value.limites),
   };
 }
 
@@ -289,6 +312,7 @@ function expandCompactPayload(value: Record<string, unknown>): Record<string, un
             // `a: 0` est le seul marqueur d'inactivation ; absence = actif.
             activer: entry.a !== 0,
             valeursPossibles: entry.v,
+            limites: entry.m,
           },
         ];
       })
@@ -307,6 +331,7 @@ function expandCompactPayload(value: Record<string, unknown>): Record<string, un
             unite: entry.u,
             activer: entry.a !== 0,
             valeursPossibles: entry.v,
+            limites: entry.m,
           },
         ];
       })

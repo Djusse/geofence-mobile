@@ -6,12 +6,13 @@
 import { getSensorById } from '@/constants/sensors';
 import { testConnectivity } from '@/services/api/geofence';
 import { fetchMobileConfig } from '@/services/config/fetchMobileConfig';
+import { rangeFromLimits } from '@/services/sensors/simulationService';
 import { activateSensor } from '@/services/sensors/activateSensor';
 import { hasSensorPermissionGranted } from '@/services/permissions/sensorPermissionRequests';
 import { useAppStore } from '@/store/appStore';
 import { useSensorStore } from '@/store/sensorStore';
 import type { SendResult } from '@/types/common.types';
-import type { CreateCustomSensorInput } from '@/types/sensor.types';
+import type { CreateCustomSensorInput, SimulationConfig } from '@/types/sensor.types';
 import { sensorRequiresPermissions } from '@/utils/permissions';
 import {
   parseScannedQrContent,
@@ -53,16 +54,27 @@ function findExistingCustomSensorByParametreId(parametreId: string): string | un
   return undefined;
 }
 
-function buildFictifSimulationConfig(
-  entry: MobileQrFictifEntry,
-): CreateCustomSensorInput['simulationConfig'] | undefined {
-  if (!entry.valeursPossibles?.length) {
+/**
+ * Valeurs à simuler d'après le QR. Une plage réglée à la main sur le téléphone est
+ * gardée tant que les limites d'alerte n'ont pas changé sur la plateforme.
+ */
+function simulationFromEntry(
+  entry: Pick<MobileQrFictifEntry, 'type' | 'valeursPossibles' | 'limites' | 'unite'>,
+  current: SimulationConfig | undefined,
+): Partial<SimulationConfig> | undefined {
+  if (entry.valeursPossibles?.length) {
+    return { possibleValues: entry.valeursPossibles };
+  }
+  if (entry.type !== 'NUMERIQUE') {
     return undefined;
   }
-  return {
-    enabled: true,
-    possibleValues: entry.valeursPossibles,
-  };
+  const { limites } = entry;
+  if (limites?.min === current?.limits?.min && limites?.max === current?.limits?.max) {
+    return undefined;
+  }
+  return limites
+    ? { limits: limites, ...rangeFromLimits(limites, entry.unite) }
+    : { limits: undefined, min: undefined, max: undefined };
 }
 
 async function applyCatalogueEntry(entry: MobileQrCatalogueEntry): Promise<{
@@ -84,15 +96,14 @@ async function applyCatalogueEntry(entry: MobileQrCatalogueEntry): Promise<{
 
   sensorStore.setParameterId(entry.capteurId, entry.parametreId);
 
-  // Les valeurs autorisées d'un paramètre CHAINE ne doivent pas transformer un
-  // capteur physique en capteur simulé (A2/A4) : on ne touche pas à `enabled`,
-  // seul le repli sur émulation ci-dessous active la simulation.
-  if (entry.valeursPossibles?.length) {
-    sensorStore.setSimulationConfig(entry.capteurId, {
-      ...(useSensorStore.getState().sensors.find((item) => item.id === entry.capteurId)
-        ?.simulationConfig ?? { enabled: false }),
-      possibleValues: entry.valeursPossibles,
-    });
+  // Ces valeurs ne servent que si le téléphone n'a pas le capteur : on ne touche
+  // pas à `enabled`, seul `activateSensor` bascule en simulation.
+  const current = useSensorStore
+    .getState()
+    .sensors.find((item) => item.id === entry.capteurId)?.simulationConfig;
+  const simulation = simulationFromEntry({ ...entry, unite: catalogSensor.unit }, current);
+  if (simulation) {
+    sensorStore.setSimulationConfig(entry.capteurId, { enabled: false, ...current, ...simulation });
   }
 
   if (!entry.activer) {
@@ -140,7 +151,10 @@ async function applyCatalogueEntry(entry: MobileQrCatalogueEntry): Promise<{
 function applyFictifEntry(entry: MobileQrFictifEntry): { created: boolean; activated: boolean } {
   const sensorStore = useSensorStore.getState();
   const existingCustomId = findExistingCustomSensorByParametreId(entry.parametreId);
-  const simulationConfig = buildFictifSimulationConfig(entry);
+  const current = useSensorStore
+    .getState()
+    .sensors.find((item) => item.id === existingCustomId)?.simulationConfig;
+  const simulationConfig = simulationFromEntry(entry, current);
 
   let sensorId = existingCustomId;
   if (!sensorId) {
@@ -156,11 +170,7 @@ function applyFictifEntry(entry: MobileQrFictifEntry): { created: boolean; activ
   } else {
     sensorStore.setParameterId(sensorId, entry.parametreId);
     if (simulationConfig) {
-      const existing = useSensorStore.getState().sensors.find((item) => item.id === sensorId);
-      sensorStore.setSimulationConfig(sensorId, {
-        ...(existing?.simulationConfig ?? { enabled: false }),
-        ...simulationConfig,
-      });
+      sensorStore.setSimulationConfig(sensorId, { enabled: true, ...current, ...simulationConfig });
     }
   }
 

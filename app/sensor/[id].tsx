@@ -62,7 +62,9 @@ export default function SensorDetailScreen() {
         <Card padding="lg" elevated={false} style={styles.simulation}>
           <Text style={styles.title}>{tr("Mesure simulée")}</Text>
           <Text style={styles.hint}>
-            {tr("Ce téléphone n'a pas ce capteur : l'application envoie des valeurs prises au hasard.")}
+            {sensor.simulationConfig?.limits
+              ? tr("Ce téléphone n'a pas ce capteur : l'application envoie des valeurs simulées autour de vos limites d'alerte, qu'elles dépassent de temps en temps.")
+              : tr("Ce téléphone n'a pas ce capteur : l'application envoie des valeurs simulées.")}
           </Text>
           <SimulationEditor
             key={sensor.id}
