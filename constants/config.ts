@@ -6,17 +6,11 @@ export const CONSECUTIVE_ERROR_THRESHOLD = 3;
 
 export const REQUEST_TIMEOUT_MS = 10_000;
 
-export const LINK_REVEAL_DURATION_MS = 30_000;
-
 export const BACKGROUND_TASK_NAME = 'GEOFENCE_BACKGROUND_TASK';
 
 export const IOS_BACKGROUND_MIN_FREQUENCY_SECONDS = 900;
 
 export const SPARKLINE_MAX_POINTS = 30;
-
-export const DASHBOARD_LOG_PREVIEW_COUNT = 5;
-
-export const RESET_CONFIRMATION_WORD_LENGTH = 8;
 
 export const SIMULATION_FLAG_KEY = 'simulated' as const;
 

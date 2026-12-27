@@ -37,7 +37,7 @@ export function QrLinkScannerModal({ visible, onClose, onScan }: QrLinkScannerMo
         <View style={styles.header}>
           <Text style={styles.title}>{tr("Scanner le QR code")}</Text>
           <Text style={styles.subtitle}>
-            {tr("Pointez la caméra vers le QR code affiché sur la page Appareil Yowfencer.")}
+            {tr("Visez le QR code affiché dans l'onglet Appareil de votre objet.")}
           </Text>
         </View>
 
@@ -59,7 +59,7 @@ export function QrLinkScannerModal({ visible, onClose, onScan }: QrLinkScannerMo
         ) : (
           <View style={styles.permissionBox}>
             <Text style={styles.permissionText}>
-              {tr("L'accès à la caméra est nécessaire pour scanner le lien d'envoi.")}
+              {tr("La caméra est nécessaire pour lire le QR code.")}
             </Text>
             <Button title={tr("Autoriser la caméra")} onPress={() => void requestPermission()} />
           </View>

@@ -6,10 +6,8 @@
 import { getSensorById } from '@/constants/sensors';
 import { testConnectivity } from '@/services/api/geofence';
 import { fetchMobileConfig } from '@/services/config/fetchMobileConfig';
-import {
-  hasSensorPermissionGranted,
-  requestPermissionForSensor,
-} from '@/services/permissions/sensorPermissionRequests';
+import { activateSensor } from '@/services/sensors/activateSensor';
+import { hasSensorPermissionGranted } from '@/services/permissions/sensorPermissionRequests';
 import { useAppStore } from '@/store/appStore';
 import { useSensorStore } from '@/store/sensorStore';
 import type { SendResult } from '@/types/common.types';
@@ -120,25 +118,9 @@ async function applyCatalogueEntry(entry: MobileQrCatalogueEntry): Promise<{
     };
   }
 
-  if (!sensor.available) {
-    sensorStore.setSimulationConfig(entry.capteurId, {
-      ...(sensor.simulationConfig ?? { enabled: false }),
-      enabled: true,
-      ...(entry.valeursPossibles?.length ? { possibleValues: entry.valeursPossibles } : {}),
-    });
-  } else if (sensorRequiresPermissions(entry.capteurId)) {
-    const granted = await requestPermissionForSensor(entry.capteurId);
-    if (!granted) {
-      return {
-        mapped: true,
-        activated: false,
-        skippedUnknown: false,
-        permissionBlocked: true,
-      };
-    }
+  if (!(await activateSensor(entry.capteurId))) {
+    return { mapped: true, activated: false, skippedUnknown: false, permissionBlocked: true };
   }
-
-  sensorStore.toggleSensor(entry.capteurId);
 
   const updated = useSensorStore.getState().sensors.find((item) => item.id === entry.capteurId);
   const permissionBlocked =
@@ -208,6 +190,14 @@ async function applyConfigPayload(
   const skippedUnknownCatalogueIds: string[] = [];
   const permissionBlockedSensorIds: string[] = [];
 
+  useSensorStore.getState().replaceMappings(
+    new Map(payload.capteursCatalogue.map((entry) => [
+        entry.capteurId,
+        { parametreId: entry.parametreId, nom: entry.parametreNom },
+      ])),
+    new Map(payload.capteursFictifs.map((entry) => [entry.parametreId, entry.parametreNom])),
+  );
+
   for (const entry of payload.capteursCatalogue) {
     const result = await applyCatalogueEntry(entry);
     if (result.skippedUnknown) {
@@ -239,6 +229,7 @@ async function applyConfigPayload(
   // avant d'être persisté, pour que les envois partent bien vers `API_BASE_URL`.
   const lienEnvoi = normalizeSendingLinkInput(payload.lienEnvoi);
   await useAppStore.getState().setSendingLink(lienEnvoi);
+  await useAppStore.getState().setObjectName(payload.objet.nom);
 
   // L6 : l'intervalle porté par le QR fait autorité — il vient du dispositif
   // configuré sur la plateforme. On l'applique ET on verrouille le réglage pour

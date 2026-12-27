@@ -1,7 +1,4 @@
-import { tr } from '@/i18n';
-import { useState } from 'react';
 import {
-  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -15,23 +12,18 @@ interface InputProps extends TextInputProps {
   label?: string;
   error?: string;
   onBlurValidate?: (value: string) => void;
-  revealToggle?: boolean;
 }
 
 export function Input({
   label,
   error,
   onBlurValidate,
-  revealToggle = false,
-  secureTextEntry,
   style,
   onBlur,
   onChangeText,
   value,
   ...rest
 }: InputProps) {
-  const [isSecure, setIsSecure] = useState(Boolean(secureTextEntry));
-
   return (
     <View style={styles.wrapper}>
       {label ? <Text style={styles.label}>{label}</Text> : null}
@@ -40,7 +32,6 @@ export function Input({
         <TextInput
           style={[styles.input, style]}
           placeholderTextColor={colors.inkMuted}
-          secureTextEntry={isSecure}
           value={value}
           onChangeText={onChangeText}
           onBlur={(event) => {
@@ -52,15 +43,6 @@ export function Input({
           {...rest}
         />
 
-        {revealToggle && secureTextEntry ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setIsSecure((current) => !current)}
-            style={styles.revealButton}
-          >
-            <Text style={styles.revealText}>{isSecure ? tr("Révéler") : tr('Masquer')}</Text>
-          </Pressable>
-        ) : null}
       </View>
 
       {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -96,15 +78,6 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.base,
     color: colors.ink,
     paddingVertical: spacing.sm,
-  },
-  revealButton: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-  },
-  revealText: {
-    color: colors.primary,
-    fontSize: typography.fontSize.sm,
-    fontWeight: typography.fontWeight.medium,
   },
   error: {
     marginTop: spacing.xs,

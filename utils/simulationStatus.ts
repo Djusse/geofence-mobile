@@ -11,12 +11,3 @@ export function isSimulatedSensor(
   return Boolean(sensor.isCustom) || Boolean(sensor.simulationConfig?.enabled);
 }
 
-/** Nombre de mesures simulées dans un lot déjà construit (payload de log). */
-export function countSimulatedMeasures(
-  mesures: readonly MeasurePayload[] | null | undefined,
-): number {
-  if (!mesures?.length) {
-    return 0;
-  }
-  return mesures.filter((mesure) => mesure.simulated === true).length;
-}

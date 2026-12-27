@@ -1,6 +1,6 @@
 /**
  * Demandes de permissions capteurs (hors hook React).
- * Utilisé par l'import QR et l'écran Capteurs.
+ * Utilisé par l'import QR, l'accueil et les réglages.
  */
 
 import { tr } from '@/i18n';
@@ -9,6 +9,7 @@ import * as Location from 'expo-location';
 import { PermissionStatus } from 'expo-modules-core';
 import { Alert, Linking } from 'react-native';
 
+import { loadNotificationsModule } from '@/utils/notificationsSupport';
 import {
   getPermissionExplanation,
   getSensorPermissions,
@@ -17,7 +18,7 @@ import {
 
 function showSettingsAlert(title: string, message: string): void {
   Alert.alert(title, message, [
-    { text: 'Annuler', style: 'cancel' },
+    { text: tr("Annuler"), style: 'cancel' },
     { text: tr("Ouvrir paramètres"), onPress: () => Linking.openSettings() },
   ]);
 }
@@ -25,25 +26,30 @@ function showSettingsAlert(title: string, message: string): void {
 async function confirmPermission(message: string): Promise<boolean> {
   return new Promise((resolve) => {
     Alert.alert(tr("Permission requise"), message, [
-      { text: 'Annuler', style: 'cancel', onPress: () => resolve(false) },
-      { text: 'Continuer', onPress: () => resolve(true) },
+      { text: tr("Annuler"), style: 'cancel', onPress: () => resolve(false) },
+      { text: tr("Continuer"), onPress: () => resolve(true) },
     ]);
   });
 }
 
 async function requestLocationPermissions(): Promise<boolean> {
-  const proceed = await confirmPermission(getPermissionExplanation('location_foreground'));
-  if (!proceed) {
-    return false;
+  let foreground: Location.LocationPermissionResponse = await Location.getForegroundPermissionsAsync();
+  if (foreground.status !== PermissionStatus.GRANTED) {
+    if (!(await confirmPermission(getPermissionExplanation('location_foreground')))) {
+      return false;
+    }
+    foreground = await Location.requestForegroundPermissionsAsync();
   }
-
-  const foreground = await Location.requestForegroundPermissionsAsync();
   if (foreground.status !== PermissionStatus.GRANTED) {
     showSettingsAlert(
       tr("Localisation refusée"),
       tr("Autorisez la localisation dans les paramètres pour activer les capteurs GPS."),
     );
     return false;
+  }
+
+  if ((await Location.getBackgroundPermissionsAsync()).status === PermissionStatus.GRANTED) {
+    return true;
   }
 
   const proceedBackground = await confirmPermission(
@@ -86,13 +92,36 @@ async function requestMotionPermission(): Promise<boolean> {
   return true;
 }
 
-async function requestPermissionByType(permission: SensorPermissionType): Promise<boolean> {
+async function requestNotificationPermission(): Promise<boolean> {
+  const Notifications = await loadNotificationsModule();
+  if (!Notifications) {
+    return false;
+  }
+  if ((await Notifications.getPermissionsAsync()).status === PermissionStatus.GRANTED) {
+    return true;
+  }
+  if (!(await confirmPermission(getPermissionExplanation('notifications')))) {
+    return false;
+  }
+  if ((await Notifications.requestPermissionsAsync()).status !== PermissionStatus.GRANTED) {
+    showSettingsAlert(
+      tr("Notifications refusées"),
+      tr("Activez les notifications dans les paramètres pour recevoir les alertes d'erreur."),
+    );
+    return false;
+  }
+  return true;
+}
+
+export async function requestPermissionByType(permission: SensorPermissionType): Promise<boolean> {
   switch (permission) {
     case 'location_foreground':
     case 'location_background':
       return requestLocationPermissions();
     case 'motion':
       return requestMotionPermission();
+    case 'notifications':
+      return requestNotificationPermission();
     default:
       return true;
   }

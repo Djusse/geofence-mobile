@@ -16,6 +16,8 @@ const DEFAULT_NETWORK_STATUS: NetworkStatus = {
 
 interface AppStoreState {
   sendingLink: string | null;
+  /** Nom de l'objet suivi, donné par le QR. */
+  objectName: string | null;
   isConfigured: boolean;
   isTransmitting: boolean;
   /** Dernière session : l'utilisateur avait la transmission active (persisté). */
@@ -36,6 +38,7 @@ interface AppStoreState {
   consecutiveErrors: number;
   networkStatus: NetworkStatus;
   setSendingLink: (link: string) => Promise<void>;
+  setObjectName: (name: string) => Promise<void>;
   setConfigured: (isConfigured: boolean) => Promise<void>;
   startTransmission: () => void;
   stopTransmission: () => void;
@@ -54,6 +57,7 @@ interface AppStoreState {
 const INITIAL_STATE: Omit<
   AppStoreState,
   | 'setSendingLink'
+  | 'setObjectName'
   | 'setConfigured'
   | 'startTransmission'
   | 'stopTransmission'
@@ -68,6 +72,7 @@ const INITIAL_STATE: Omit<
   | 'resetApp'
 > = {
   sendingLink: null,
+  objectName: null,
   isConfigured: false,
   isTransmitting: false,
   wasTransmitting: false,
@@ -84,6 +89,7 @@ const INITIAL_STATE: Omit<
 };
 
 async function persistPreferences(state: {
+  objectName: string | null;
   isConfigured: boolean;
   autoRestart: boolean;
   notificationsEnabled: boolean;
@@ -92,6 +98,7 @@ async function persistPreferences(state: {
   transmissionIntervalLockedByQr: boolean;
 }): Promise<void> {
   await storageService.saveAppPreferences({
+    objectName: state.objectName,
     isConfigured: state.isConfigured,
     autoRestart: state.autoRestart,
     notificationsEnabled: state.notificationsEnabled,
@@ -103,6 +110,7 @@ async function persistPreferences(state: {
 
 function snapshotPreferences(state: AppStoreState) {
   return {
+    objectName: state.objectName,
     isConfigured: state.isConfigured,
     autoRestart: state.autoRestart,
     notificationsEnabled: state.notificationsEnabled,
@@ -118,6 +126,11 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   setSendingLink: async (link) => {
     set({ sendingLink: link });
     await storageService.saveSendingLink(link);
+  },
+
+  setObjectName: async (objectName) => {
+    set({ objectName });
+    await persistPreferences(snapshotPreferences(get()));
   },
 
   setConfigured: async (isConfigured) => {
@@ -200,6 +213,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
 
     set({
       sendingLink: link,
+      objectName: preferences?.objectName ?? null,
       isConfigured: preferences?.isConfigured ?? Boolean(link),
       autoRestart: preferences?.autoRestart ?? false,
       notificationsEnabled: preferences?.notificationsEnabled ?? true,

@@ -80,6 +80,7 @@ describe('applyMobileQrConfig', () => {
     const result = await applyMobileQrConfig(buildConfig());
 
     expect(result.success).toBe(true);
+    expect(useSensorStore.getState().sensors.find((sensor) => sensor.id === 'batterie')?.label).toBe('batterie');
     expect(result.catalogueMapped).toBe(1);
     expect(result.fictifsCreated).toBe(1);
     expect(useAppStore.getState().sendingLink).toBe(VALID_LINK);
@@ -105,6 +106,46 @@ describe('applyMobileQrConfig', () => {
     expect(result.catalogueActivated).toBe(1);
     expect(batterie?.simulationConfig?.enabled).toBe(true);
     expect(batterie?.enabled).toBe(true);
+  });
+
+  it('replaces the previous object when another QR is scanned', async () => {
+    await applyMobileQrConfig(buildConfig());
+    useSensorStore.getState().updateValue('batterie', 80);
+
+    await applyMobileQrConfig(
+      buildConfig({
+        objet: { id: '650e8400-e29b-41d4-a716-446655440000', nom: 'Autre objet' },
+        capteursCatalogue: [
+          {
+            capteurId: 'reseau_type',
+            parametreId: 'd4e5f6a7-b8c9-4012-8def-123456789012',
+            parametreNom: 'reseau',
+            type: 'CHAINE',
+            activer: true,
+          },
+        ],
+        capteursFictifs: [],
+      }),
+    );
+
+    const { sensors, parameterMappings, activeSensorIds, values } = useSensorStore.getState();
+    expect(useAppStore.getState().objectName).toBe('Autre objet');
+    expect([...parameterMappings.keys()]).toEqual(['reseau_type']);
+    expect(activeSensorIds).toEqual(['reseau_type']);
+    expect(sensors.some((sensor) => sensor.isCustom)).toBe(false);
+    expect(values.has('batterie')).toBe(false);
+  });
+
+  it('keeps the simulated range when the same QR is scanned again', async () => {
+    await applyMobileQrConfig(buildConfig());
+    const custom = useSensorStore.getState().sensors.find((sensor) => sensor.isCustom);
+    useSensorStore.getState().setSimulationConfig(custom!.id, { enabled: true, min: 20, max: 30 });
+
+    await applyMobileQrConfig(buildConfig());
+
+    const customs = useSensorStore.getState().sensors.filter((sensor) => sensor.isCustom);
+    expect(customs).toHaveLength(1);
+    expect(customs[0].simulationConfig).toMatchObject({ min: 20, max: 30 });
   });
 
   it('deduplicates fictif creation by parametreId on re-import', async () => {

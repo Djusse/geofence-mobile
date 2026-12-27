@@ -2,7 +2,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { colors } from '@/constants/theme';
-import type { TransmissionStatus } from '@/types/common.types';
 
 export type IoniconName = keyof typeof Ionicons.glyphMap;
 
@@ -17,13 +16,6 @@ export const SENSOR_ICON_MAP: Record<string, IoniconName> = {
   wifi: 'wifi-outline',
   cloud: 'cloud-outline',
   walk: 'walk-outline',
-};
-
-export const STATUS_ICON_MAP: Record<TransmissionStatus, IoniconName> = {
-  ACTIF: 'radio-button-on',
-  ERREUR: 'warning-outline',
-  PAUSE: 'pause-circle-outline',
-  INACTIF: 'ellipse-outline',
 };
 
 export const DEFAULT_SENSOR_ICON: IoniconName = 'hardware-chip-outline';

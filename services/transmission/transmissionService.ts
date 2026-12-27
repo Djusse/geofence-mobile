@@ -5,7 +5,6 @@ import { buildBatchPayload, readSensor } from '@/services/sensors/sensorService'
 import { useAppStore } from '@/store/appStore';
 import { useLogStore } from '@/store/logStore';
 import { useSensorStore } from '@/store/sensorStore';
-import type { GeofenceBatchRequest } from '@/types/api.types';
 import type { BatchSendResult } from '@/types/common.types';
 import type { LogEntry } from '@/types/log.types';
 import type { SensorConfig, SensorValue } from '@/types/sensor.types';
@@ -15,10 +14,7 @@ function createLogId(): string {
   return `log_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
-function createLogEntry(
-  result: BatchSendResult,
-  payload: GeofenceBatchRequest,
-): LogEntry {
+function createLogEntry(result: BatchSendResult): LogEntry {
   return {
     id: createLogId(),
     timestamp: new Date(),
@@ -28,7 +24,6 @@ function createLogEntry(
     duration: result.duration,
     errorMessage: result.error,
     alertesDeclenchees: result.alertesDeclenchees,
-    payload,
   };
 }
 
@@ -51,10 +46,6 @@ export function getTransmittableSensors(
     const parametreId = parameterMappings.get(sensor.id);
     return Boolean(parametreId && isValidParameterId(parametreId));
   });
-}
-
-export function resetTransmissionTracking(): void {
-  // Réservé pour compatibilité hooks — plus de suivi par capteur.
 }
 
 export async function runTransmissionCycle(): Promise<BatchSendResult | null> {
@@ -109,7 +100,7 @@ export async function runTransmissionCycle(): Promise<BatchSendResult | null> {
       sentSensorIds: [],
     };
     useAppStore.getState().recordError(offlineResult.error);
-    useLogStore.getState().addLog(createLogEntry(offlineResult, payload));
+    useLogStore.getState().addLog(createLogEntry(offlineResult));
     return offlineResult;
   }
 
@@ -124,7 +115,7 @@ export async function runTransmissionCycle(): Promise<BatchSendResult | null> {
     }
   }
 
-  useLogStore.getState().addLog(createLogEntry(result, payload));
+  useLogStore.getState().addLog(createLogEntry(result));
 
   return result;
 }

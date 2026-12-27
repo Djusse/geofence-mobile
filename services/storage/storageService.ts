@@ -24,12 +24,15 @@ export interface PersistedCustomSensor {
 
 export interface PersistedSensorConfig {
   id: string;
+  label?: string;
   enabled: boolean;
   frequencySeconds: number;
   simulationConfig?: SimulationConfig;
 }
 
 export interface AppPreferences {
+  /** Nom de l'objet suivi, donné par le QR. */
+  objectName?: string | null;
   isConfigured: boolean;
   autoRestart: boolean;
   notificationsEnabled: boolean;

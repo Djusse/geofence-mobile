@@ -33,6 +33,16 @@ interface SensorStoreState {
   addCustomSensor: (input: CreateCustomSensorInput) => SensorConfig;
   updateCustomSensor: (id: string, updates: Partial<Pick<SensorConfig, 'name' | 'unit' | 'frequencySeconds' | 'simulationConfig'>>) => void;
   removeCustomSensor: (id: string) => void;
+  /**
+   * Prépare l'import d'un QR : le téléphone ne suit qu'un objet à la fois, donc
+   * tout ce que le nouveau QR ne cite pas est retiré.
+   * `catalogue` associe chaque capteur du téléphone à son paramètre ; `fictifs`
+   * donne le nom de chaque paramètre simulé.
+   */
+  replaceMappings: (
+    catalogue: ReadonlyMap<string, { parametreId: string; nom: string }>,
+    fictifs: ReadonlyMap<string, string>,
+  ) => void;
   loadFromStorage: () => Promise<void>;
   persistToStorage: () => Promise<void>;
   resetSensors: () => void;
@@ -96,6 +106,7 @@ function applyPersistedConfigs(
 
     return {
       ...sensor,
+      label: saved.label,
       enabled: saved.enabled,
       frequencySeconds: saved.frequencySeconds,
       simulationConfig: saved.simulationConfig,
@@ -285,6 +296,62 @@ export const useSensorStore = create<SensorStoreState>((set, get) => ({
     void get().persistToStorage();
   },
 
+  replaceMappings: (catalogue, fictifs) => {
+    set((state) => {
+      const parameterMappings = new Map<string, string>();
+      const values = new Map(state.values);
+      const sparklineData = new Map(state.sparklineData);
+      const sensors: SensorConfig[] = [];
+
+      for (const sensor of state.sensors) {
+        const previous = state.parameterMappings.get(sensor.id);
+        const kept = sensor.isCustom
+          ? previous !== undefined && fictifs.has(previous)
+          : previous !== undefined && catalogue.get(sensor.id)?.parametreId === previous;
+
+        if (kept) {
+          parameterMappings.set(sensor.id, previous as string);
+          sensors.push(
+            sensor.isCustom
+              ? { ...sensor, name: fictifs.get(previous as string) ?? sensor.name }
+              : {
+                  ...sensor,
+                  label: catalogue.get(sensor.id)?.nom,
+                  // Un capteur redevenu disponible ne doit pas rester simulé.
+                  simulationConfig:
+                    sensor.available && sensor.simulationConfig?.enabled
+                      ? { ...sensor.simulationConfig, enabled: false }
+                      : sensor.simulationConfig,
+                },
+          );
+          continue;
+        }
+
+        values.delete(sensor.id);
+        sparklineData.delete(sensor.id);
+        if (!sensor.isCustom) {
+          sensors.push({
+            ...sensor,
+            label: catalogue.get(sensor.id)?.nom,
+            enabled: false,
+            simulationConfig: undefined,
+            lastValue: undefined,
+            lastReadTime: undefined,
+          });
+        }
+      }
+
+      return {
+        sensors,
+        activeSensorIds: computeActiveSensorIds(sensors),
+        parameterMappings,
+        values,
+        sparklineData,
+      };
+    });
+    void get().persistToStorage();
+  },
+
   loadFromStorage: async () => {
     const [persistedSensors, persistedCustom, persistedMappings] = await Promise.all([
       storageService.getSensorConfigs(),
@@ -312,8 +379,9 @@ export const useSensorStore = create<SensorStoreState>((set, get) => ({
 
     await Promise.all([
       storageService.saveSensorConfigs(
-        catalogSensors.map(({ id, enabled, frequencySeconds, simulationConfig }) => ({
+        catalogSensors.map(({ id, label, enabled, frequencySeconds, simulationConfig }) => ({
           id,
+          label,
           enabled,
           frequencySeconds,
           simulationConfig,

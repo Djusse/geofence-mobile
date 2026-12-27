@@ -12,7 +12,7 @@ export default function Index() {
   }
 
   if (isConfigured) {
-    return <Redirect href={'/(tabs)/dashboard' as Href} />;
+    return <Redirect href={'/dashboard' as Href} />;
   }
 
   return <Redirect href={'/onboarding' as Href} />;

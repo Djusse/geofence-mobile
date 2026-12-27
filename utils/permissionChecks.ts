@@ -94,26 +94,3 @@ export async function getAllPermissionStatuses(): Promise<
   return Object.fromEntries(entries) as Record<SensorPermissionType, PermissionCheckStatus>;
 }
 
-export function getPermissionStatusLabel(status: PermissionCheckStatus): string {
-  switch (status) {
-    case 'granted':
-      return tr("Accordée");
-    case 'denied':
-      return tr("Refusée");
-    default:
-      return tr("Non demandée");
-  }
-}
-
-export function getPermissionStatusVariant(
-  status: PermissionCheckStatus,
-): 'success' | 'error' | 'neutral' {
-  switch (status) {
-    case 'granted':
-      return 'success';
-    case 'denied':
-      return 'error';
-    default:
-      return 'neutral';
-  }
-}

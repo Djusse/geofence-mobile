@@ -124,12 +124,6 @@ export const SENSOR_CATALOG: ReadonlyArray<Omit<SensorConfig, 'lastValue' | 'las
 
 export const CUSTOM_SENSOR_FREQUENCY_OPTIONS = [5, 10, 30, 60, 300] as const;
 
-export const SENSOR_TYPE_LABELS: Record<SensorConfig['type'], string> = {
-  get NUMERIQUE() { return tr("Numérique"); },
-  get GEOSPATIAL() { return tr("Géospatial"); },
-  get CHAINE() { return tr("Chaîne"); },
-};
-
 /** Retourne une copie mutable du catalogue pour l'état applicatif. */
 export function createDefaultSensors(): SensorConfig[] {
   return SENSOR_CATALOG.map((sensor) => ({ ...sensor }));

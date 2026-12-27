@@ -16,7 +16,7 @@ export const colors = {
   primaryPale: '#fde8dc',
   primaryUltraLight: '#fff5ee',
 
-  /** Orange charte — accent, mise en avant, succès. */
+  /** Orange charte — accent, mise en avant. */
   accent: '#f35704',
   accentHover: '#e04e03',
   accentLight: '#fde8dc',
@@ -37,9 +37,9 @@ export const colors = {
   border: '#E2E8F0',
   borderFocus: '#f35704',
 
-  /** Le web utilise l'orange charte comme couleur de succès (`--gf-success`). */
-  success: '#f35704',
-  successLight: '#fde8dc',
+  /** Vert : l'orange signale une alerte. */
+  success: '#059669',
+  successLight: '#D1FAE5',
   error: '#DC2626',
   errorLight: '#FEE2E2',
   warning: '#D97706',

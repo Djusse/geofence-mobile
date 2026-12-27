@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import * as Network from 'expo-network';
 
 import { mapNetworkStateToStatus } from '@/services/sensors/systemService';
-import { resetTransmissionTracking, runTransmissionCycle } from '@/services/transmission/transmissionService';
+import { runTransmissionCycle } from '@/services/transmission/transmissionService';
 import { useAppStore } from '@/store/appStore';
 
 export function useSendData() {
@@ -43,7 +43,6 @@ export function useSendData() {
 
   useEffect(() => {
     if (!isTransmitting) {
-      resetTransmissionTracking();
       return;
     }
 
@@ -55,9 +54,6 @@ export function useSendData() {
       void runTransmissionCycle();
     }, intervalMs);
 
-    return () => {
-      clearInterval(intervalId);
-      resetTransmissionTracking();
-    };
+    return () => clearInterval(intervalId);
   }, [isTransmitting, transmissionIntervalSeconds]);
 }

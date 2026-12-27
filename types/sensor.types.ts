@@ -29,6 +29,8 @@ export interface CreateCustomSensorInput {
 export interface SensorConfig {
   id: string;
   name: string;
+  /** Nom donné à la mesure sur Yowfencer ; remplace `name` à l'écran. */
+  label?: string;
   description: string;
   icon: string;
   type: SensorType;

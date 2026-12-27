@@ -1,19 +1,9 @@
 import { intlLocale, tr } from '@/i18n';
-import { RESET_CONFIRMATION_WORD_LENGTH } from '@/constants/config';
 import type { GeoJSONPoint } from '@/types/api.types';
 import type { SensorType } from '@/types/sensor.types';
 
-const UPPERCASE_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-
 export function formatTimestamp(date: Date): string {
   return date.toISOString();
-}
-
-export function formatDuration(ms: number): string {
-  if (ms < 1000) {
-    return `${Math.round(ms)} ms`;
-  }
-  return `${(ms / 1000).toFixed(1)} s`;
 }
 
 export function formatRelativeTime(date: Date, now: Date = new Date()): string {
@@ -80,18 +70,3 @@ export function formatLogTimestamp(date: Date): string {
   });
 }
 
-export function generateRandomWord(length: number = RESET_CONFIRMATION_WORD_LENGTH): string {
-  let word = '';
-  for (let i = 0; i < length; i += 1) {
-    const index = Math.floor(Math.random() * UPPERCASE_LETTERS.length);
-    word += UPPERCASE_LETTERS[index];
-  }
-  return word;
-}
-
-export function maskSendingLink(link: string, visibleChars: number = 4): string {
-  if (link.length <= visibleChars * 2) {
-    return '•'.repeat(link.length);
-  }
-  return `${link.slice(0, visibleChars)}${'•'.repeat(link.length - visibleChars * 2)}${link.slice(-visibleChars)}`;
-}

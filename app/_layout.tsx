@@ -62,7 +62,7 @@ export default function RootLayout() {
     let removeListener: (() => void) | undefined;
 
     void setupNotificationNavigation(() => {
-      router.push('/(tabs)/logs' as Href);
+      router.push('/logs' as Href);
     }).then((cleanup) => {
       removeListener = cleanup;
     });
@@ -89,14 +89,15 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="onboarding" />
-        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="dashboard" options={{ headerShown: true, title: 'Yowfencer' }} />
+        <Stack.Screen name="logs" options={{ headerShown: true, title: tr("Historique") }} />
         <Stack.Screen
           name="settings"
-          options={{ presentation: 'modal', headerShown: true, title: tr("Paramètres") }}
+          options={{ presentation: 'modal', headerShown: true, title: tr("Réglages") }}
         />
         <Stack.Screen
           name="sensor/[id]"
-          options={{ presentation: 'modal', headerShown: true, title: tr("Détail capteur") }}
+          options={{ presentation: 'modal', headerShown: true, title: tr("Mesure") }}
         />
       </Stack>
       <ToastHost />

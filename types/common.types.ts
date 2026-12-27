@@ -1,5 +1,3 @@
-export type TransmissionStatus = 'ACTIF' | 'ERREUR' | 'PAUSE' | 'INACTIF';
-
 export type NetworkConnectionType =
   | 'WIFI'
   | '4G'

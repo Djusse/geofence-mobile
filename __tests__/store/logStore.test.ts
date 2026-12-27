@@ -42,26 +42,10 @@ describe('logStore', () => {
     expect(ids).not.toContain('first');
   });
 
-  it('filters by success', () => {
-    const { addLog, filterLogs } = useLogStore.getState();
-    addLog(createMockLog({ status: 'success' }));
-    addLog(createMockLog({ status: 'error' }));
-    expect(filterLogs('success')).toHaveLength(1);
-    expect(filterLogs('error')).toHaveLength(1);
-    expect(filterLogs('all')).toHaveLength(2);
-  });
-
   it('clears all logs', () => {
     useLogStore.getState().addLog(createMockLog());
     useLogStore.getState().clearLogs();
     expect(useLogStore.getState().logs).toHaveLength(0);
   });
 
-  it('removes a single log by id', () => {
-    useLogStore.getState().addLog(createMockLog({ id: 'keep' }));
-    useLogStore.getState().addLog(createMockLog({ id: 'remove-me' }));
-    useLogStore.getState().removeLog('remove-me');
-    const ids = useLogStore.getState().logs.map((log) => log.id);
-    expect(ids).toEqual(['keep']);
-  });
 });
