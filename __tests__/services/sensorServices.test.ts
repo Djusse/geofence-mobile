@@ -12,7 +12,7 @@ import {
   convertSpeedToKmh,
   transformGPSValue,
 } from '@/services/sensors/gpsService';
-import { mapBatteryState, mapNetworkType } from '@/services/sensors/systemService';
+import { BATTERY_STATES, mapBatteryState, mapNetworkType, NETWORK_TYPES } from '@/services/sensors/systemService';
 import { BatteryState } from 'expo-battery';
 import { NetworkStateType } from 'expo-network';
 import type { SensorConfig } from '@/types/sensor.types';
@@ -58,15 +58,23 @@ describe('motionService transforms', () => {
 describe('systemService maps', () => {
   it('maps battery states', () => {
     expect(mapBatteryState(BatteryState.CHARGING)).toBe('EN_CHARGE');
-    expect(mapBatteryState(BatteryState.UNPLUGGED)).toBe('DECHARGE');
+    expect(mapBatteryState(BatteryState.UNPLUGGED, 0.6)).toBe('SUR_BATTERIE');
+    expect(mapBatteryState(BatteryState.UNPLUGGED, 0.2)).toBe('FAIBLE');
+    expect(mapBatteryState(BatteryState.UNPLUGGED)).toBe('SUR_BATTERIE');
     expect(mapBatteryState(BatteryState.FULL)).toBe('PLEINE');
-    expect(mapBatteryState(BatteryState.UNKNOWN)).toBe('INCONNUE');
+    expect(mapBatteryState(BatteryState.UNKNOWN)).toBeNull();
   });
 
   it('maps network types', () => {
     expect(mapNetworkType(NetworkStateType.WIFI)).toBe('WIFI');
-    expect(mapNetworkType(NetworkStateType.CELLULAR)).toBe('4G');
-    expect(mapNetworkType(NetworkStateType.NONE)).toBe('AUCUNE');
+    expect(mapNetworkType(NetworkStateType.CELLULAR)).toBe('MOBILE');
+    expect(mapNetworkType(NetworkStateType.NONE)).toBeNull();
+  });
+
+  // Copie volontaire de MOBILE_APP_SENSORS (site) : tout écart ferait refuser les mesures.
+  it('uses the very words offered by the web form', () => {
+    expect(BATTERY_STATES).toEqual(['EN_CHARGE', 'SUR_BATTERIE', 'PLEINE', 'FAIBLE']);
+    expect(NETWORK_TYPES).toEqual(['WIFI', 'MOBILE']);
   });
 });
 

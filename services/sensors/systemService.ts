@@ -1,22 +1,24 @@
-import { tr } from '@/i18n';
 import * as Battery from 'expo-battery';
 import * as Network from 'expo-network';
 
 import type { NetworkStatus } from '@/types/common.types';
 
-export type BatteryStateLabel = 'EN_CHARGE' | 'DECHARGE' | 'PLEINE' | 'INCONNUE';
+/**
+ * États envoyés à la plateforme. Ce sont exactement ceux que le site propose
+ * (`MOBILE_APP_SENSORS`, dans device-profiles.ts) : un autre mot serait refusé.
+ */
+export const BATTERY_STATES = ['EN_CHARGE', 'SUR_BATTERIE', 'PLEINE', 'FAIBLE'] as const;
+export type BatteryStateValue = (typeof BATTERY_STATES)[number];
 
-export type NetworkTypeLabel =
-  | 'WIFI'
-  | '4G'
-  | '3G'
-  | '2G'
-  | '5G'
-  | 'ETHERNET'
-  | 'AUCUNE'
-  | 'INCONNUE';
+/** Le téléphone ne dit pas s'il est en 3G, 4G ou 5G : on ne l'invente pas. */
+export const NETWORK_TYPES = ['WIFI', 'MOBILE'] as const;
+export type NetworkTypeValue = (typeof NETWORK_TYPES)[number];
 
-export function mapBatteryState(state: Battery.BatteryState): BatteryStateLabel {
+/** Sous ce niveau, un téléphone débranché est signalé « batterie faible ». */
+const LOW_BATTERY_LEVEL = 0.2;
+
+/** `null` quand le téléphone ne connaît pas l'état : la mesure n'est alors pas envoyée. */
+export function mapBatteryState(state: Battery.BatteryState, level?: number): BatteryStateValue | null {
   switch (state) {
     case Battery.BatteryState.CHARGING:
       return 'EN_CHARGE';
@@ -24,27 +26,20 @@ export function mapBatteryState(state: Battery.BatteryState): BatteryStateLabel 
       return 'PLEINE';
     case Battery.BatteryState.UNPLUGGED:
     case Battery.BatteryState.NOT_CHARGING:
-      return 'DECHARGE';
-    case Battery.BatteryState.UNKNOWN:
+      return level !== undefined && level >= 0 && level <= LOW_BATTERY_LEVEL ? 'FAIBLE' : 'SUR_BATTERIE';
     default:
-      return 'INCONNUE';
+      return null;
   }
 }
 
-export function mapNetworkType(type?: Network.NetworkStateType): NetworkTypeLabel {
+export function mapNetworkType(type?: Network.NetworkStateType): NetworkTypeValue | null {
   switch (type) {
     case Network.NetworkStateType.WIFI:
       return 'WIFI';
     case Network.NetworkStateType.CELLULAR:
-      return '4G';
-    case Network.NetworkStateType.ETHERNET:
-      return 'ETHERNET';
-    case Network.NetworkStateType.NONE:
-      return 'AUCUNE';
-    case Network.NetworkStateType.UNKNOWN:
-      return 'INCONNUE';
+      return 'MOBILE';
     default:
-      return 'INCONNUE';
+      return null;
   }
 }
 
@@ -60,33 +55,24 @@ export async function readBatteryLevel(): Promise<number | null> {
   }
 }
 
-export async function readBatteryState(): Promise<BatteryStateLabel | null> {
+export async function readBatteryState(): Promise<BatteryStateValue | null> {
   try {
-    return mapBatteryState(await Battery.getBatteryStateAsync());
+    const [state, level] = await Promise.all([Battery.getBatteryStateAsync(), Battery.getBatteryLevelAsync()]);
+    return mapBatteryState(state, level);
   } catch {
     return null;
   }
 }
 
-export async function readNetworkType(): Promise<NetworkTypeLabel | null> {
+export async function readNetworkType(): Promise<NetworkTypeValue | null> {
   try {
     const state = await Network.getNetworkStateAsync();
-    if (!state.isConnected) {
-      return 'AUCUNE';
-    }
-    return mapNetworkType(state.type);
+    return state.isConnected ? mapNetworkType(state.type) : null;
   } catch {
     return null;
   }
 }
 
 export function mapNetworkStateToStatus(state: Network.NetworkState): NetworkStatus {
-  const connected = Boolean(state.isConnected && state.isInternetReachable !== false);
-  const type = connected ? mapNetworkType(state.type) : 'AUCUNE';
-
-  return {
-    connected,
-    type,
-    label: connected ? type : tr("Hors ligne"),
-  };
+  return { connected: Boolean(state.isConnected && state.isInternetReachable !== false) };
 }

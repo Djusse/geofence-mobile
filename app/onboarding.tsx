@@ -9,7 +9,7 @@ import { QrLinkScannerModal } from '@/components/onboarding/QrLinkScannerModal';
 import { Button } from '@/components/ui/Button';
 import { Logo } from '@/components/ui/Logo';
 import { MOCK_CONNECTIVITY_TEST, SIMULATED_PARAMETER_ID_PREFIX } from '@/constants/config';
-import { borderRadius, colors, spacing, typography } from '@/constants/theme';
+import { colors, spacing, typography } from '@/constants/theme';
 import { useQrImport } from '@/hooks/useQrImport';
 import { msg, tr } from '@/i18n';
 import { useAppStore } from '@/store/appStore';
@@ -43,7 +43,7 @@ export default function OnboardingScreen() {
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.hero}>
         <View style={styles.logo}>
-          <Logo size={64} color={colors.white} />
+          <Logo size={72} withName />
         </View>
         <Text style={styles.title}>{tr("Connectez ce téléphone à votre objet")}</Text>
 
@@ -103,12 +103,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   logo: {
-    width: 104,
-    height: 104,
-    borderRadius: borderRadius.xl + 8,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
+    // Le dessin a une marge à gauche : on l'aligne sur le texte.
+    marginLeft: -8,
     marginBottom: spacing.xl,
   },
   title: {

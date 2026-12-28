@@ -74,7 +74,7 @@ export async function readSensor(sensor: SensorConfig): Promise<SensorValue | nu
 
   try {
     const value = await readNativeSensorValue(sensor);
-    if (value == null) {
+    if (value == null || (typeof value === 'number' && !Number.isFinite(value))) {
       return null;
     }
 

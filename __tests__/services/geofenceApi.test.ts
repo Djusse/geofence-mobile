@@ -119,6 +119,29 @@ describe('geofence API', () => {
     expect(result.alertesDeclenchees).toBe(1);
   });
 
+  it('sendBatch succeeds when only some measures are refused', async () => {
+    const mesure = { capteurId: 'batterie', valeur: 21, timestampCapture: '2026-12-27T03:48:00Z' };
+    const payload: GeofenceBatchRequest = {
+      timestamp: '2026-12-27T03:48:00Z',
+      appareil: { plateforme: 'android', version: '1.0.0' },
+      mesures: [
+        { ...mesure, parametreId: 'p1' },
+        { ...mesure, parametreId: 'p2', capteurId: 'reseau_type', valeur: 'X' },
+      ],
+    };
+    const refus = { parametreId: 'p2', message: "La valeur 'X' n'est pas autorisée" };
+    mockedPost.mockResolvedValueOnce({ status: 200, data: { accepte: 1, alertesDeclenchees: 0, echecs: [refus] } });
+    expect(await sendBatch(LINK, payload)).toMatchObject({
+      success: true, successCount: 1, measureCount: 2, sentSensorIds: ['batterie'], error: refus.message,
+    });
+
+    mockedPost.mockResolvedValueOnce({
+      status: 200,
+      data: { accepte: 0, alertesDeclenchees: 0, echecs: [refus, { ...refus, parametreId: 'p1' }] },
+    });
+    expect(await sendBatch(LINK, payload)).toMatchObject({ success: false, successCount: 0, error: refus.message });
+  });
+
   it('sendBatch marks fatal on HTTP 401', async () => {
     const error = new axios.AxiosError('Unauthorized');
     error.response = {

@@ -1,17 +1,5 @@
-export type NetworkConnectionType =
-  | 'WIFI'
-  | '4G'
-  | '3G'
-  | '2G'
-  | '5G'
-  | 'ETHERNET'
-  | 'AUCUNE'
-  | 'INCONNUE';
-
 export interface NetworkStatus {
   connected: boolean;
-  type: NetworkConnectionType;
-  label: string;
 }
 
 export type SendErrorCategory = 'timeout' | 'api_error' | 'network' | 'unknown';
@@ -30,6 +18,7 @@ export interface SendResult {
 
 export interface BatchSendResult extends SendResult {
   measureCount: number;
+  /** Mesures acceptées : un envoi réussi peut en compter moins que `measureCount`. */
   successCount: number;
   sentSensorIds: string[];
 }

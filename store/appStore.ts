@@ -8,11 +8,7 @@ import {
 import { storageService } from '@/services/storage/storageService';
 import type { NetworkStatus } from '@/types/common.types';
 
-const DEFAULT_NETWORK_STATUS: NetworkStatus = {
-  connected: false,
-  type: 'AUCUNE',
-  get label() { return tr("Hors ligne"); },
-};
+const DEFAULT_NETWORK_STATUS: NetworkStatus = { connected: false };
 
 interface AppStoreState {
   sendingLink: string | null;

@@ -11,8 +11,10 @@ function describe(log: LogEntry): string {
     return log.errorMessage ?? tr("Échec d'envoi");
   }
   const alerts = log.alertesDeclenchees ?? 0;
+  const refused = log.refusedCount ?? 0;
   return [
     log.measureCount > 1 ? tr('{0} mesures envoyées', log.measureCount) : tr('{0} mesure envoyée', log.measureCount),
+    refused > 1 ? tr('{0} refusées', refused) : refused === 1 ? tr('{0} refusée', refused) : null,
     alerts > 1 ? tr('{0} alertes', alerts) : alerts === 1 ? tr('{0} alerte', alerts) : null,
   ]
     .filter(Boolean)
@@ -21,15 +23,17 @@ function describe(log: LogEntry): string {
 
 export function LogItem({ log }: { log: LogEntry }) {
   const failed = log.status === 'error';
+  const partial = !failed && Boolean(log.refusedCount);
   return (
     <View style={styles.row}>
       <Ionicons
-        name={failed ? 'close-circle' : 'checkmark-circle'}
+        name={failed ? 'close-circle' : partial ? 'alert-circle' : 'checkmark-circle'}
         size={20}
-        color={failed ? colors.error : colors.success}
+        color={failed ? colors.error : partial ? colors.accent : colors.success}
       />
       <View style={styles.text}>
         <Text style={styles.summary}>{describe(log)}</Text>
+        {partial && log.errorMessage ? <Text style={styles.time}>{log.errorMessage}</Text> : null}
         <Text style={styles.time}>{formatLogTimestamp(log.timestamp)}</Text>
       </View>
     </View>

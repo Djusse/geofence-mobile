@@ -86,20 +86,12 @@ export async function readAltitude(): Promise<number | null> {
   return location.coords.altitude;
 }
 
+/** Un téléphone immobile n'a pas de direction : la mesure n'est alors pas envoyée. */
 export async function readHeading(): Promise<number | null> {
-  const location = await getCurrentLocation();
-  if (!location) {
+  const coords = (await getCurrentLocation())?.coords;
+  if (!coords?.speed || coords.speed <= 0 || coords.heading == null || coords.heading < 0) {
     return null;
   }
 
-  const speed = location.coords.speed;
-  if (speed == null || speed <= 0) {
-    return -1;
-  }
-
-  if (location.coords.heading == null) {
-    return -1;
-  }
-
-  return location.coords.heading;
+  return coords.heading;
 }

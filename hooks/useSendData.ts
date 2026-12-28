@@ -1,4 +1,3 @@
-import { tr } from '@/i18n';
 import { useEffect } from 'react';
 import * as Network from 'expo-network';
 
@@ -21,11 +20,7 @@ export function useSendData() {
         }
       } catch {
         if (mounted) {
-          useAppStore.getState().setNetworkStatus({
-            connected: false,
-            type: 'AUCUNE',
-            label: tr("Hors ligne"),
-          });
+          useAppStore.getState().setNetworkStatus({ connected: false });
         }
       }
     }

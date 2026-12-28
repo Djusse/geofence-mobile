@@ -131,25 +131,14 @@ async function sendBatchViaLot(
     const alertesDeclenchees =
       body.alertesDeclenchees > 0 ? body.alertesDeclenchees : undefined;
 
-    if (successCount === measureCount) {
-      return {
-        success: true,
-        httpCode: response.status,
-        duration,
-        measureCount,
-        successCount,
-        sentSensorIds,
-        alertesDeclenchees,
-      };
-    }
-
-    const firstFailure = body.echecs?.[0]?.message;
+    // Chaque mesure est acceptée séparément : une valeur refusée n'annule pas les autres.
+    const refused = successCount < measureCount;
     return {
-      success: false,
+      success: successCount > 0,
       httpCode: response.status,
       duration,
-      error: firstFailure ?? tr("Échec partiel ou total de l'envoi"),
-      category: 'api_error',
+      error: refused ? (body.echecs?.[0]?.message ?? tr("Échec partiel ou total de l'envoi")) : undefined,
+      category: refused ? 'api_error' : undefined,
       measureCount,
       successCount,
       sentSensorIds,
